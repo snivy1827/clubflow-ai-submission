@@ -1,0 +1,24 @@
+# Personal and production state
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/data/
+*.db
+*.db-*
+*.sqlite*
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+private/
+**/private/
+raw-evidence/
+*.zip
+.DS_Store
+Thumbs.db

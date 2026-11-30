@@ -1,0 +1,136 @@
+{
+  "synthetic": true,
+  "reference_time": "2026-12-01T09:00:00+08:00",
+  "execution_status": "not_run",
+  "observed_output": null,
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "SIGN-01",
+      "event": {
+        "title": "社課 @甲班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "existing_same_date_group": false,
+      "expected": {
+        "decision": "eligible",
+        "opening_date": "2026-12-01",
+        "deadline": "2026-12-05T20:00:00+08:00",
+        "roles": [
+          "甲班"
+        ]
+      }
+    },
+    {
+      "id": "SIGN-02",
+      "event": {
+        "title": "社課 @甲班",
+        "date": "2026-12-07",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "expected": {
+        "decision": "skip_before_opening",
+        "opening_date": "2026-12-02",
+        "deadline": "2026-12-06T20:00:00+08:00"
+      }
+    },
+    {
+      "id": "SIGN-03",
+      "event": {
+        "title": "社課 @甲班",
+        "date": "2026-12-01",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "expected": {
+        "decision": "skip_after_deadline",
+        "opening_date": "2026-11-26",
+        "deadline": "2026-11-30T20:00:00+08:00"
+      }
+    },
+    {
+      "id": "SIGN-04",
+      "event": {
+        "title": "社課 @甲班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "existing_same_date_group": true,
+      "expected": {
+        "decision": "skip_duplicate"
+      }
+    },
+    {
+      "id": "SIGN-05",
+      "event": {
+        "title": "社課 @甲班 @乙班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "expected": {
+        "decision": "eligible_for_each_group",
+        "roles": [
+          "甲班",
+          "乙班"
+        ]
+      }
+    },
+    {
+      "id": "SIGN-06",
+      "event": {
+        "title": "演出 @甲班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "expected": {
+        "decision": "skip_non_class"
+      }
+    },
+    {
+      "id": "SIGN-07",
+      "event": {
+        "title": "社課 @丙班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "expected": {
+        "decision": "skip_unmapped_group"
+      }
+    },
+    {
+      "id": "SIGN-08",
+      "event": {
+        "title": "社課 @甲班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": ""
+      },
+      "expected": {
+        "decision": "eligible_with_configured_location_rule",
+        "location_for_example_group": "0516"
+      }
+    },
+    {
+      "id": "SIGN-09",
+      "event": {
+        "title": "社課 @甲班",
+        "date": "2026-12-06",
+        "time": "19:00–21:00",
+        "location": "示範教室0516"
+      },
+      "calendar_change": "cancelled_or_rescheduled",
+      "expected": {
+        "decision": "report_for_review",
+        "automatic_cancel_or_repost": false
+      }
+    }
+  ],
+  "note": "Synthetic rule examples. No calendar or Discord action has been executed."
+}

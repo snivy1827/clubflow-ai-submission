@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/snivy1827/clubflow-ai-submission",
+  "purpose": "separate competition-version materials repository",
+  "visibility_at_creation": "private",
+  "working_branch": "codex/submission-draft",
+  "scope": [
+    "custom bot AI task workflow",
+    "Hermes class attendance workflow"
+  ],
+  "question_bank_included": false,
+  "production_bot_modified": false,
+  "hermes_formal_settings_modified": false,
+  "hackathon_submitted": false,
+  "readiness": "reference materials draft; live demo, test setup and prior-work eligibility remain pending",
+  "public_release_status": "not authorized by this repository-creation step"
+}

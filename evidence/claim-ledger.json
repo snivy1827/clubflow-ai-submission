@@ -1,0 +1,36 @@
+{
+  "claims": [
+    {
+      "claim": "Bot contains a Groq task-analysis implementation",
+      "level": "source reviewed",
+      "live_verified": false
+    },
+    {
+      "claim": "Candidates can be reviewed and tasks tracked",
+      "level": "source reviewed",
+      "live_verified": false
+    },
+    {
+      "claim": "Hermes attendance workflow and helper exist",
+      "level": "owner export reviewed",
+      "live_verified": false
+    },
+    {
+      "claim": "Two attendance tests were completed on 2026-11-29",
+      "level": "historical owner report",
+      "original_images_reviewed_here": false
+    },
+    {
+      "claim": "Formal settings stayed unchanged during owner export",
+      "level": "owner report with cron-runtime difference noted",
+      "source_inventory_independently_rechecked": false
+    }
+  ],
+  "not_claimed": [
+    "direct Hermes-to-bot HTTP/CLI/MCP interface",
+    "question bank",
+    "measured time savings",
+    "current unattended reliability",
+    "live tests performed in this draft"
+  ]
+}

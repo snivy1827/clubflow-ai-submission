@@ -1,0 +1,23 @@
+{
+  "reference_only": true,
+  "installable": false,
+  "framework": {
+    "name": "Hermes Agent",
+    "upstream": "https://github.com/NousResearch/hermes-agent",
+    "observed_owner_cli_version": "Hermes Agent vunknown (2026.9.24)",
+    "runtime_commit": null,
+    "version_pin_status": "pending"
+  },
+  "reference_skill_version": "1.2.1",
+  "test_environment_inputs": [
+    "separate Hermes test profile",
+    "interactive Windows desktop",
+    "authorized Chrome test profile and calendar",
+    "Discord test server/channel/roles",
+    "supported computer-use tooling",
+    "separate bot data directory"
+  ],
+  "credentials_included": false,
+  "production_profile_changed": false,
+  "product_runtime_tests_performed": false
+}

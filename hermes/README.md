@@ -1,0 +1,15 @@
+# Club-specific Hermes materials
+
+This directory is the Hermes-related part of the project. It contains application-level workflow and helper references, not the Hermes framework itself.
+
+- `attendance-workflow.txt`: curated workflow and verification rules.
+- `job-spec.example.json`: disabled, non-installable reference specification.
+- `config-reference.json`: required test inputs and unresolved runtime-version information.
+- `references/`: selected owner skill and historical verification references.
+- `scripts/`: redacted helper and test files in `.py.txt` reference form.
+
+The helper and test references preserve their disabled direct-execution entrypoints. Do not rename or import them as a shortcut to a live installation. They are included so reviewers can inspect the project-specific work and understand its limits.
+
+The original owner export records a skill version of 1.2.1 and an unresolved Hermes CLI version string. Neither value establishes the deployed framework commit. Pin the actual runtime and produce a test-only configuration before offering a runnable installation.
+
+For a later installable profile, follow the framework's supported profile/distribution format using a separate test profile and an agreed test environment. This draft does not create or install `SOUL.md`, `SKILL.md`, cron jobs, credentials or live settings.

@@ -1,0 +1,37 @@
+# Review and test-environment plan
+
+## Review without running anything
+
+1. Read the root README and `docs/CONTRIBUTIONS.md`.
+2. Follow `bot-source/READ_ME_FIRST.txt` to inspect the AI request, candidate review and attendance modules.
+3. Read `hermes/attendance-workflow.txt`, `hermes/job-spec.example.json` and the helper references.
+4. Walk through the synthetic cases in `demo/` and compare the intended outcomes with the source.
+5. Read `evidence/README.md` to distinguish source inspection, historical reports and pending live verification.
+
+This review path makes no network requests and does not start a bot, a model call or a scheduled job.
+
+## A runnable demo is a separate preparation step
+
+The bot source here is a focused subset, not the full application's launchable repository. The Hermes references retain disabled entrypoints and placeholders. No installation command in this draft should be taken to promise an already validated end-to-end setup.
+
+For a future demo, prepare a separate test Discord application/server, a test calendar, synthetic users/roles and a separate data directory. Use the original application's compatible environment and only the intended source version. Configure test-only IDs and the model through the tester's own secure configuration.
+
+`bot-source/.env.example` records relevant variable names and intended placeholder values. Its zero IDs and blank key values are not usable credentials or targets. Do not copy it over a production configuration.
+
+For Hermes, use a separate test profile with the actual supported computer-use tooling and a recorded runtime version. Translate the reference specification into the runtime's supported configuration, keep the schedule disabled, and check the complete user-approved test workflow before any automated run.
+
+The draft references an unlocked interactive Windows desktop, Chrome and the Discord desktop app. It does not claim operation through a locked screen or guaranteed unattended reliability.
+
+## What a tester must demonstrate
+
+- A task candidate produced by a successful model response, followed by administrator review and the resulting task.
+- At least one negative or ambiguous task example that is handled appropriately.
+- An eligible calendar event with date, role and deadline calculations.
+- Duplicate checking, Discord field verification and the bot's created attendance record.
+- When permitted, cancellation of the exact test record and confirmation of the result.
+
+Creating Discord messages or attendance records, calling the model, using real accounts, enabling a schedule or recording real screens are not actions performed by this preparation. They require the separately agreed test scope.
+
+## Reviewer access
+
+Source repository access, a live-demo URL, a demo video and presentation-safe evidence have not yet been supplied. The event's final submission form may contain additional fields; check it before submitting.

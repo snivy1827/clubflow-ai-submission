@@ -1,0 +1,6 @@
+# Dependency reference for the selected source, not a verified lockfile.
+discord.py
+python-dotenv
+aiosqlite
+aiohttp
+audioop-lts; python_version >= "3.13"

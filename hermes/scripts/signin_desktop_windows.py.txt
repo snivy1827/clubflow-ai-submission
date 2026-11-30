@@ -1,0 +1,296 @@
+# 去識別參考副本，非部署檔；憑證讀取與直接執行入口已停用。
+# 不匯入、不執行；僅供靜態核對。
+"""Scoped desktop diagnostics/recovery for ATTENDANCE_JOB_REDACTED; no network or input injection.
+Default is read-only. --restore chrome|discord restores exactly one existing
+Calendar/Discord top-level window. Never launches, kills, unlocks or posts.
+"""
+import argparse
+import ctypes as c
+from ctypes import wintypes as w
+import json
+import os
+import base64
+import subprocess
+from pathlib import Path
+from datetime import datetime
+
+u = c.WinDLL('user32', use_last_error=True)
+k = c.WinDLL('kernel32', use_last_error=True)
+u.GetWindowTextW.argtypes = [w.HWND, w.LPWSTR, c.c_int]
+u.GetWindowTextLengthW.argtypes = [w.HWND]
+u.GetWindowThreadProcessId.argtypes = [w.HWND, c.POINTER(w.DWORD)]
+u.IsWindowVisible.argtypes = [w.HWND]
+u.IsIconic.argtypes = [w.HWND]
+u.GetWindowRect.argtypes = [w.HWND, c.POINTER(w.RECT)]
+u.ShowWindow.argtypes = [w.HWND, c.c_int]
+u.SetForegroundWindow.argtypes = [w.HWND]
+u.GetForegroundWindow.restype = w.HWND
+u.GetClassNameW.argtypes = [w.HWND, w.LPWSTR, c.c_int]
+u.OpenInputDesktop.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+u.OpenInputDesktop.restype = w.HANDLE
+u.GetUserObjectInformationW.argtypes = [w.HANDLE, c.c_int, w.LPVOID, w.DWORD, c.POINTER(w.DWORD)]
+u.CloseDesktop.argtypes = [w.HANDLE]
+k.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+k.OpenProcess.restype = w.HANDLE
+k.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, c.POINTER(w.DWORD)]
+k.CloseHandle.argtypes = [w.HANDLE]
+k.GetTickCount64.restype = c.c_ulonglong
+
+class LASTINPUTINFO(c.Structure):
+    _fields_ = [('cbSize', w.UINT), ('dwTime', w.DWORD)]
+
+
+class WTSINFOEX_LEVEL1(c.Structure):
+    # Microsoft WTSINFOEX_LEVEL1_W layout. Account-name arrays are padding only;
+    # their contents are never returned or logged.
+    _fields_ = [('SessionId', w.DWORD), ('SessionState', c.c_int),
+                ('SessionFlags', w.LONG), ('WinStationName', w.WCHAR * 33),
+                ('UserName', w.WCHAR * 21), ('DomainName', w.WCHAR * 18),
+                ('Times', c.c_longlong * 5), ('Counters', w.DWORD * 6)]
+
+class WTSINFOEX_DATA(c.Union):
+    _fields_ = [('Level1', WTSINFOEX_LEVEL1)]
+
+class WTSINFOEX(c.Structure):
+    _fields_ = [('Level', w.DWORD), ('Data', WTSINFOEX_DATA)]
+
+u.GetThreadDesktop.argtypes = [w.DWORD]
+u.GetThreadDesktop.restype = w.HANDLE
+u.GetProcessWindowStation.restype = w.HANDLE
+k.GetCurrentThreadId.restype = w.DWORD
+wts = c.WinDLL('wtsapi32', use_last_error=True)
+wts.WTSQuerySessionInformationW.argtypes = [w.HANDLE, w.DWORD, c.c_int,
+                                           c.POINTER(c.c_void_p), c.POINTER(w.DWORD)]
+wts.WTSQuerySessionInformationW.restype = w.BOOL
+wts.WTSFreeMemory.argtypes = [c.c_void_p]
+
+
+def foreground_identity():
+    hwnd = u.GetForegroundWindow()
+    pid = w.DWORD()
+    exe = None
+    class_name = c.create_unicode_buffer(256)
+    if hwnd:
+        u.GetWindowThreadProcessId(hwnd, c.byref(pid))
+        u.GetClassNameW(hwnd, class_name, len(class_name))
+        process = k.OpenProcess(0x1000, False, pid.value)
+        if process:
+            try:
+                path = c.create_unicode_buffer(32768)
+                size = w.DWORD(len(path))
+                if k.QueryFullProcessImageNameW(process, 0, path, c.byref(size)):
+                    exe = path.value.replace('\\', '/').rsplit('/', 1)[-1]
+            finally:
+                k.CloseHandle(process)
+    return {'foreground_hwnd': hwnd, 'foreground_pid': pid.value or None,
+            'foreground_exe': exe, 'foreground_class': class_name.value or None}
+
+
+def recovery_blocker(snapshot):
+    if snapshot.get('input_desktop') != 'Default':
+        return 'interactive Default desktop not verified; never unlock automatically.'
+    foreground_exe = (snapshot.get('foreground_exe') or '').lower()
+    if foreground_exe in ('lockapp.exe', 'logonui.exe'):
+        return 'LockApp/LogonUI is foreground even if WTS reports unlocked; never dismiss or unlock automatically.'
+    if snapshot.get('wts_connect_state') != 0 or snapshot.get('wts_session_flags') != 1:
+        return 'active and unlocked WTS session not verified; never infer permission from Default desktop.'
+    idle = snapshot.get('last_input_idle_seconds')
+    if idle is None or idle < 60:
+        return 'recent keyboard/mouse input; inspect current handover before a separate GUI action.'
+    return None
+
+
+def state():
+    li = LASTINPUTINFO(c.sizeof(LASTINPUTINFO), 0)
+    idle = None
+    if u.GetLastInputInfo(c.byref(li)):
+        idle = ((k.GetTickCount64() & 0xffffffff) - li.dwTime) & 0xffffffff
+    desktop = u.OpenInputDesktop(0, False, 1)
+    desktop_name = None
+    error = None
+    if desktop:
+        buf = c.create_unicode_buffer(256)
+        needed = w.DWORD()
+        if u.GetUserObjectInformationW(desktop, 2, buf, c.sizeof(buf), c.byref(needed)):
+            desktop_name = buf.value
+        else:
+            error = c.get_last_error()
+        u.CloseDesktop(desktop)
+    else:
+        error = c.get_last_error()
+    session = w.DWORD()
+    k.ProcessIdToSessionId(os.getpid(), c.byref(session))
+    diagnostics = {'pid': os.getpid(), 'parent_pid': os.getppid(),
+                   'captured_at': datetime.now().astimezone().isoformat(),
+                   'thread_desktop': None, 'process_window_station': None,
+                   'wts_connect_state': None, 'wts_session_flags': None,
+                   'wts_errors': {}}
+    for name, handle in [('thread_desktop', u.GetThreadDesktop(k.GetCurrentThreadId())),
+                         ('process_window_station', u.GetProcessWindowStation())]:
+        buf = c.create_unicode_buffer(256)
+        needed = w.DWORD()
+        if handle and u.GetUserObjectInformationW(handle, 2, buf, c.sizeof(buf), c.byref(needed)):
+            diagnostics[name] = buf.value
+        else:
+            diagnostics['wts_errors'][name] = c.get_last_error()
+    # WTSConnectState=8; WTSSessionInfoEx=25. These queries do not alter a session.
+    for info_class in (8, 25):
+        ptr = c.c_void_p()
+        size = w.DWORD()
+        if not wts.WTSQuerySessionInformationW(None, session.value, info_class,
+                                              c.byref(ptr), c.byref(size)):
+            diagnostics['wts_errors'][str(info_class)] = c.get_last_error()
+            continue
+        try:
+            if info_class == 8 and size.value >= c.sizeof(c.c_int):
+                diagnostics['wts_connect_state'] = c.cast(ptr, c.POINTER(c.c_int)).contents.value
+            elif info_class == 25 and size.value >= c.sizeof(WTSINFOEX):
+                info = c.cast(ptr, c.POINTER(WTSINFOEX)).contents
+                if info.Level == 1 and info.Data.Level1.SessionId == session.value:
+                    diagnostics['wts_session_flags'] = info.Data.Level1.SessionFlags
+                else:
+                    diagnostics['wts_errors']['25'] = 'Unexpected info level/session'
+            else:
+                diagnostics['wts_errors'][str(info_class)] = 'Unexpected response size'
+        finally:
+            wts.WTSFreeMemory(ptr)
+    return {'session_id': session.value, 'input_desktop': desktop_name,
+            'desktop_error': error, 'last_input_idle_seconds': None if idle is None else round(idle / 1000, 1),
+            **foreground_identity(), **diagnostics}
+
+
+def windows():
+    result = []
+    callback_type = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    def visit(hwnd, _):
+        n = u.GetWindowTextLengthW(hwnd)
+        if not n:
+            return True
+        title = c.create_unicode_buffer(n + 1)
+        u.GetWindowTextW(hwnd, title, n + 1)
+        pid = w.DWORD()
+        u.GetWindowThreadProcessId(hwnd, c.byref(pid))
+        process = k.OpenProcess(0x1000, False, pid.value)
+        exe = ''
+        if process:
+            path = c.create_unicode_buffer(32768)
+            size = w.DWORD(len(path))
+            if k.QueryFullProcessImageNameW(process, 0, path, c.byref(size)):
+                exe = path.value.replace('\\', '/').rsplit('/', 1)[-1].lower()
+            k.CloseHandle(process)
+        if exe not in ('chrome.exe', 'discord.exe'):
+            return True
+        # Exclude hidden helper windows, but include visible minimized windows.
+        if not u.IsWindowVisible(hwnd):
+            return True
+        rect = w.RECT()
+        u.GetWindowRect(hwnd, c.byref(rect))
+        result.append({'hwnd': hwnd, 'pid': pid.value, 'exe': exe, 'title': title.value,
+                       'minimized': bool(u.IsIconic(hwnd)),
+                       'rect': [rect.left, rect.top, rect.right, rect.bottom]})
+        return True
+    callback = callback_type(visit)
+    u.EnumWindows(callback, 0)
+    return result
+
+
+def verify_chrome_profile(hwnd, expected_pid):
+    """Read-only native UIA query for this exact window's club-profile button.
+
+    Do not infer the Chrome profile from page title, command line or another
+    window. PowerShell is hidden, bounded and never performs UI actions.
+    """
+    if not isinstance(hwnd, int) or hwnd <= 0:
+        return False
+    powershell = Path(os.environ.get('SystemRoot', 'C:/Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    script = """
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$root = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]HWND_VALUE)
+if ($null -eq $root) { throw 'Exact window has no UIA root' }
+$name = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, '示範口琴社')
+$type = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+$condition = [System.Windows.Automation.AndCondition]::new($name, $type)
+$match = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+$nativeChrome = $false
+$candidate = $match
+$walker = [System.Windows.Automation.TreeWalker]::RawViewWalker
+for ($depth = 0; $depth -lt 32 -and $null -ne $candidate; $depth++) {
+    if ($candidate.Equals($root)) { $nativeChrome = $true; break }
+    if ($candidate.Current.ControlType -eq [System.Windows.Automation.ControlType]::Document) { break }
+    $candidate = $walker.GetParent($candidate)
+}
+@{verified=($null -ne $match); native_chrome=$nativeChrome; pid=$root.Current.ProcessId} | ConvertTo-Json -Compress
+""".replace('HWND_VALUE', str(hwnd))
+    encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
+    completed = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive',
+                                '-EncodedCommand', encoded], capture_output=True,
+                               text=True, encoding='utf-8', errors='replace',
+                               timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+    if completed.returncode:
+        return False
+    result = json.loads(completed.stdout.strip())
+    return (result.get('verified') is True and result.get('native_chrome') is True
+            and result.get('pid') == expected_pid)
+
+
+def select_recovery_target(found, app, hwnd=None, profile_verifier=None):
+    """Select one fresh top-level target, verifying Chrome profile independently of tab title."""
+    if app == 'chrome':
+        matches = [x for x in found if x['exe'] == 'chrome.exe']
+    elif app == 'discord':
+        matches = [x for x in found if x['exe'] == 'discord.exe'
+                   and ('Discord' in x['title'] or '示範社團伺服器' in x['title'])]
+    else:
+        raise ValueError('Unsupported recovery app')
+    if hwnd is not None:
+        matches = [x for x in matches if x['hwnd'] == hwnd]
+    if len(matches) != 1:
+        raise ValueError('Refused ambiguous/missing top-level target: ' + json.dumps(matches, ensure_ascii=False))
+    target = matches[0]
+    if app == 'chrome':
+        verifier = profile_verifier if profile_verifier is not None else verify_chrome_profile
+        try:
+            verified = verifier(target['hwnd'], target['pid'])
+        except Exception as exc:
+            raise ValueError('Refused: exact Chrome club profile query failed: ' + type(exc).__name__) from exc
+        if verified is not True:
+            raise ValueError('Refused: exact Chrome window is not verified as 示範口琴社 profile')
+    return target
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--restore', choices=['chrome', 'discord'])
+    p.add_argument('--hwnd', type=int, help='Exact fresh top-level HWND; Chrome also requires native UIA club-profile verification')
+    args = p.parse_args()
+    before = state()
+    found = windows()
+    output = {'before': before, 'windows': found}
+    if args.restore:
+        blocker = recovery_blocker(before)
+        if blocker:
+            output['recovery_refused'] = blocker
+            print(json.dumps(output, ensure_ascii=False, indent=2))
+            raise SystemExit('Refused: ' + blocker)
+        try:
+            target = select_recovery_target(found, args.restore, args.hwnd)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        h = target['hwnd']
+        current_pid = w.DWORD()
+        u.GetWindowThreadProcessId(h, c.byref(current_pid))
+        if current_pid.value != target['pid']:
+            raise SystemExit('Refused: target disappeared or changed process after verification')
+        u.ShowWindow(h, 9)
+        u.ShowWindow(h, 3)
+        foreground_ok = bool(u.SetForegroundWindow(h))
+        output['recovery'] = {'target': h, 'profile_verified': args.restore == 'chrome',
+                              'foreground_api_return': foreground_ok,
+                              'after': state(), 'windows_after': windows(),
+                              'next': 'Must focus_app and capture with computer_use; OS foreground is not tool target selection.'}
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+
+if __name__ == "__main__":
+    raise RuntimeError("Export reference only: execution disabled")

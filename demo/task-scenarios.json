@@ -1,0 +1,82 @@
+{
+  "synthetic": true,
+  "reference_time": "2026-12-01T09:00:00+08:00",
+  "execution_status": "not_run",
+  "observed_output": null,
+  "model_accuracy_measured": false,
+  "note": "Expected behavior design, not exact model-output assertions or recorded successes.",
+  "cases": [
+    {
+      "id": "TASK-01",
+      "conversation": [
+        "@同學A 請在12/3下午5點前完成社團迎新文案。",
+        "同學A：收到，我來處理。"
+      ],
+      "expected": {
+        "category": "new_task",
+        "review": "offer a candidate for administrator review",
+        "deadline_local": "2026-12-03 17:00"
+      }
+    },
+    {
+      "id": "TASK-02",
+      "conversation": [
+        "下學期也許可以辦個迎新，先隨便想想，還沒決定。"
+      ],
+      "expected": {
+        "category": "discussion",
+        "review": "do not silently create confirmed work"
+      }
+    },
+    {
+      "id": "TASK-03",
+      "conversation": [
+        "原本12/3交文案，改到12/4下午5點，負責人不變。"
+      ],
+      "existing_task": {
+        "synthetic_id": "DEMO_TASK_A",
+        "title": "完成迎新文案",
+        "deadline_local": "2026-12-03 17:00"
+      },
+      "expected": {
+        "category": "existing_modify",
+        "review": "review a modification rather than duplicate the task",
+        "deadline_local": "2026-12-04 17:00"
+      }
+    },
+    {
+      "id": "TASK-04",
+      "conversation": [
+        "剛剛說的海報先暫緩，還沒有要做。"
+      ],
+      "expected": {
+        "category": "hold",
+        "review": "preserve the hold; do not present it as confirmed active work"
+      }
+    },
+    {
+      "id": "TASK-05",
+      "conversation": [
+        "我下週來整理社課要用的器材清單。"
+      ],
+      "expected": {
+        "category": "self_plan",
+        "review": "a possible self-assigned candidate; keep the exact deadline unresolved unless confirmed"
+      }
+    },
+    {
+      "id": "TASK-06",
+      "conversation": [
+        "之前交給你的迎新文案做到哪了？"
+      ],
+      "existing_task": {
+        "synthetic_id": "DEMO_TASK_A",
+        "title": "完成迎新文案"
+      },
+      "expected": {
+        "category": "existing_follow_up",
+        "review": "recognize a follow-up; do not create duplicate work"
+      }
+    }
+  ]
+}

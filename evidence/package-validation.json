@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-30",
+  "validation_type": "static materials validation only",
+  "python_files_ast_valid": [
+    "bot-source/cogs/__init__.py",
+    "bot-source/cogs/dm_audit.py",
+    "bot-source/cogs/sign.py",
+    "bot-source/cogs/task.py",
+    "bot-source/cogs/task_detect.py",
+    "bot-source/cogs/task_workflow.py",
+    "bot-source/db.py",
+    "hermes/scripts/signin_desktop_windows.py.txt",
+    "hermes/scripts/test_signin_desktop_windows.py.txt"
+  ],
+  "json_files_parsed": [
+    "checksums.json",
+    "demo/attendance-scenarios.json",
+    "demo/task-scenarios.json",
+    "evidence/claim-ledger.json",
+    "evidence/package-validation.json",
+    "hermes/config-reference.json",
+    "hermes/job-spec.example.json",
+    "provenance/source-manifest.json"
+  ],
+  "local_markdown_links_valid": true,
+  "high_confidence_secret_pattern_matches": [],
+  "production_id_literals_removed_from_bot_copies": true,
+  "attendance_fixture_date_arithmetic_valid": true,
+  "job_spec_disabled_and_non_installable": true,
+  "owner_reference_execution_still_disabled": true,
+  "question_bank_files_included": false,
+  "product_runtime_tests": false,
+  "production_configuration_changed": false,
+  "publication_or_submission_performed": false,
+  "limits": [
+    "No Discord/model/calendar/GUI/scheduler product run.",
+    "No independent review of missing historical screenshots.",
+    "No clean-environment installation verification."
+  ]
+}

@@ -1,9 +1,0 @@
-{
-  "date": "2026-12-03",
-  "json_parse_and_local_markdown_links": "passed",
-  "reference_job_disabled": true,
-  "changes": "sanitized evidence and documentation only",
-  "production_code_config_schedule_changes": false,
-  "scope_limits_documented": true,
-  "private_raw_logs_or_screenshots_copied": false
-}

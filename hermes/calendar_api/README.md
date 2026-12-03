@@ -1,44 +1,99 @@
-# Calendar API 測試版
+# Calendar API 使用指南
 
-這是參賽版實際可執行的日曆讀取程式，與正式 Hermes profile、bot 及排程分開。只讀 Calendar API 並輸出結構化候選，不建立簽到或發送 Discord 訊息。
+讀取指定日曆未來七天的活動，輸出社課候選、身分組、地點、開放日期與截止時間。日曆操作為唯讀，不發送 Discord 訊息。
 
-## 獨立環境執行
+## 1. 建立環境
 
-只需要 Python 3.10 以上與標準函式庫，不安裝或啟動 Hermes。從 repo 根目錄執行下列指令；範例為 Windows PowerShell。
+需要 Python 3.10 以上，僅使用標準函式庫。從 repo 根目錄執行：
 
 ```powershell
 python -m venv --without-pip .calendar-test-env
-.\.calendar-test-env\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
+```
+
+## 2. 先執行合成示範
+
+```powershell
 .\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
 ```
 
-預設 `--mode fixture`。它啟動只監聽 `127.0.0.1` 的合成 Calendar HTTP 服務，讀完2頁日曆與2頁活動，輸出3筆活動的判斷：1筆待查重候選、1筆非社課略過、1筆尚未開放。這些是固定日期的合成資料，不是真實社團活動。即使環境中有真實 token，fixture 模式也只傳合成 token。
+預設為 `--mode fixture`。程式只連接 `127.0.0.1` 的合成服務，使用合成 token；固定日期讓範例結果可重現。
 
-`config.example.json` 使用合成日曆 ID、甲班／乙班及地點替代規則。不要把真實設定或憑證填入這個追蹤檔。全天活動、欠缺或無時區的時間、未確認狀態、同日期同組衝突都不直接產生可執行公告。
+## 3. 建立自己的設定檔
 
-## 已有授權時的唯讀執行
+將 `config.example.json` 複製到 `private/calendar-config.json`，修改以下內容：
 
-`--mode live` 僅向固定的 `https://www.googleapis.com/calendar/v3` 發送 GET。呼叫端須以既有安全授權流程在記憶體提供 `CLUBFLOW_CALENDAR_ACCESS_TOKEN`，並在 repo 外的私人設定檔指定實際 `calendar_id` 和身分組規則。程式不讀取 Hermes 設定、不搜尋權杖檔、不啟動 OAuth 登入、不新增 scope，也不保存或刷新憑證。
-
-```powershell
-# Token 須由呼叫端安全注入環境；不要貼進命令、聊天、追蹤設定或 shell history。
-.\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json --summary-only
+```json
+{
+  "calendar_id": "YOUR_CALENDAR_ID",
+  "groups": {
+    "甲班": {"default_location": "0516"},
+    "乙班": {"default_location": "社辦"}
+  },
+  "multi_group_default_location": "0516",
+  "location_aliases": {
+    "示範教室0516": "0516",
+    "示範教室 0516": "0516"
+  }
+}
 ```
 
-`--summary-only` 僅輸出筆數、判斷數量、分頁及查詢區間；不輸出活動名稱、日曆 ID、成員或活動 ID。完整輸出適用於受控的私人測試環境，不應直接貼到公開參賽材料。不要把個人 OAuth 憑證或真實設定提交至 GitHub。
+| 設定 | 填寫方式 |
+|---|---|
+| `calendar_id` | 指定日曆的實際 ID；不使用 `primary` 別名 |
+| `groups` | 活動標題結尾的目標組名，例如 `社課 @甲班` |
+| `default_location` | 該組活動沒有地點時使用的預設值；可省略，改交人工確認 |
+| `multi_group_default_location` | 同活動包含多組且未填地點時的預設值 |
+| `location_aliases` | 將原始地點名稱轉為公告用名稱 |
 
-日曆須能明確以 ID 選中、具事件內容讀取權限，且時區為 `Asia/Taipei`；不接受含義不明的 `primary` 別名。API 失敗、回應錯誤或分頁迴圈以非零退出，不會假裝成功且沒有活動，也不回傳半套候選。日曆或活動需要多頁時會完整追完。
+日曆時區需為 `Asia/Taipei`，帳號需能讀取該日曆的活動內容。`private/` 已在 `.gitignore` 中排除，實際設定與憑證留在自己的環境。
 
-## Hermes 的接點
+## 4. 連接真實日曆
 
-Hermes 可將本程式的 JSON 當作日曆讀取結果，依 `plans[].decision` 進行下一步。`candidate_pending_discord_check` 代表仍須在正確測試頻道查重、核對身分組及表單；所有結果均不授權執行 (`execution_permitted=false`)。同日期同組的不同事件會轉為人工檢視，而相同活動 ID 的重複分頁資料會去重。
+使用自己的既有 Google OAuth 授權流程，將短效 access token 安全注入執行程序的 `CLUBFLOW_CALENDAR_ACCESS_TOKEN` 環境變數。不要將 token 寫入追蹤檔、命令範例或聊天。
 
-本程式沒有載入正式技能、建立 Hermes profile 或開啟 cron。原有桌面 helper 與 Discord GUI 流程仍為歷史參考；完整 API 到 Discord 的測試與錄影仍待另行安排。`showDeleted=false` 的新活動快照不能證明先前公告對應活動已被取消；取消／改期與既有公告的同步仍須人工核對。
+讀取器使用提供的 token，不負責登入或刷新授權。它只向固定的 Google Calendar API 端點發送 GET。
 
-## 驗收
+```powershell
+.\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json
+```
 
-2026-12-03 獨立 venv 的合成 HTTP／規則測試通過。相同程式另在工作筆電暫存區以 Python `-I -B` 執行 Google API 唯讀實測，既有授權只在記憶體使用，未複製權杖或改動正式 profile；3筆活動產生1筆待查重候選、1筆已截止略過及1筆非社課略過。實測程式碼的 LF 正規化 SHA256 與本 repo 的 `reader.py` 相同。
+省略 `--now` 時，以本次台灣時間查詢未來七天。要查看筆數與狀態摘要，可加上 `--summary-only`；建立公告需要完整輸出的活動明細。
 
-詳見 [驗收證據](../../evidence/calendar-adapter-validation-2026-12-03.json)。這些結果不代表 Discord 發文、模型任務分析或無人值守排程已重新驗收。
+## 5. 處理結果
 
-官方參考：[CalendarList.list](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list)、[Events.list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)。
+只有 `ok=true` 且 `pagination_complete=true` 時才採用結果。
+
+- `candidate_pending_discord_check`：在 Discord 查重後才準備建立。
+- `skip_*`：依原因略過，例如尚未開放、已截止或非指定社課。
+- `review_*`：由管理員確認，例如時間缺漏、全天活動、改期或同日同組衝突。
+
+每筆候選的 `execution_permitted=false` 表示本程式不提供發文授權。依 [簽到指南](../../docs/ATTENDANCE.md) 接續 Hermes／Discord 流程。
+
+## 查詢規則
+
+- 完整追蹤日曆及活動分頁，展開重複活動的個別場次。
+- 只處理標題包含「社課」且結尾對應設定身分組的活動。
+- 課前五個日曆日開放，課前一日台灣時間 20:00 截止。
+- 同活動重複分頁資料去重；不同活動落在同日同組時交由人工確認。
+- `showDeleted=false` 的查詢結果不提供既有 Discord 公告的自動取消同步；停課或改期需人工核對。
+
+## 常見問題
+
+| 結果或錯誤 | 處理方式 |
+|---|---|
+| `ACCESS_TOKEN_ENV_REQUIRED` | 由既有授權流程提供 access token，再執行 live 模式 |
+| `CALENDAR_NOT_UNIQUE_OR_NOT_FOUND` | 檢查日曆 ID 是否正確且在帳號可見的清單中 |
+| `CALENDAR_DETAILS_NOT_READABLE` | 確認帳號能讀取活動內容 |
+| `CALENDAR_TIMEZONE_REVIEW_REQUIRED` | 核對日曆時區與社課規則 |
+| `API_HTTP_ERROR` | 依 HTTP 狀態檢查授權、權限或服務狀態 |
+| `API_PAGINATION_LOOP` | 停止使用該次結果，檢查 API 分頁回應 |
+
+錯誤會以 `ok=false` 和非零退出碼回報；不將 API 失敗當成沒有活動，也不回傳部分候選作為成功結果。
+
+## 執行測試
+
+```powershell
+.\.calendar-test-env\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
+```
+
+API 參考：[CalendarList.list](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list)、[Events.list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)。

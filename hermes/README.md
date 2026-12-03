@@ -1,17 +1,11 @@
-# Club-specific Hermes materials
+# Hermes 與 Calendar 使用入口
 
-This directory is the Hermes-related part of the project. It contains application-level workflow and helper references, not the Hermes framework itself.
+`calendar_api/` 提供只使用 Python 標準函式庫的 Calendar 讀取器，可先獨立執行合成示範，再接入已有 Google 授權的執行環境。
 
-- `attendance-workflow.txt`: competition workflow and verification rules; API adaptation remains uninstalled.
-- `calendar_api/`: runnable read-only adapter, loopback synthetic API, example configuration and tests.
-- `calendar-api-simplification.md`: implemented read layer and remaining Discord acceptance checks.
-- `job-spec.example.json`: disabled, non-installable reference specification.
-- `config-reference.json`: required test inputs and unresolved runtime-version information.
-- `references/`: selected owner skill and historical verification references.
-- `scripts/`: redacted helper and test files in `.py.txt` reference form.
+1. 按 [Calendar API 指南](calendar_api/README.md) 設定日曆、身分組與地點規則。
+2. 取得完整候選 JSON，讓 Hermes 依 `decision` 判斷下一步。
+3. 按 [簽到指南](../docs/ATTENDANCE.md) 在 Discord 查重、填表與讀回。
 
-The helper and test references preserve their disabled direct-execution entrypoints. Do not rename or import them as a shortcut to a live installation. They are included so reviewers can inspect the project-specific work and understand its limits.
+`skills/clubflow-attendance/` 提供可放入自己 profile 的操作技能；使用前須提供本機路徑、既有授權與本次發文範圍，詳見簽到指南。
 
-The original owner export records a skill version of 1.2.1 and an unresolved Hermes CLI version string. Neither value establishes the deployed framework commit. A 2026-12-03 owner session reported version 0.23.5 and release_date 2026.9.24, but its exact runtime commit remains unverified. Pin the actual runtime and produce a test-only configuration before offering a runnable installation.
-
-For a later installable profile, follow the framework's supported profile/distribution format using a separate test profile and an agreed test environment. This draft does not create or install `SOUL.md`, `SKILL.md`, cron jobs, credentials or live settings.
+日曆使用 API；Discord 使用桌面介面。Hermes 安裝、Google 授權及排程由自己的執行環境管理，這個目錄不包含個人 profile 或憑證。

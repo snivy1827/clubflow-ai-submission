@@ -1,9 +1,6 @@
 {
   "synthetic": true,
   "reference_time": "2026-12-01T09:00:00+08:00",
-  "execution_status": "not_run",
-  "observed_output": null,
-  "timezone": "Asia/Taipei",
   "cases": [
     {
       "id": "SIGN-01",
@@ -131,6 +128,5 @@
         "automatic_cancel_or_repost": false
       }
     }
-  ],
-  "note": "Synthetic rule examples. No calendar or Discord action has been executed."
+  ]
 }

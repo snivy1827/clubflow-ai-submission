@@ -1,21 +1,23 @@
-Third-party and source notices — draft for review
+第三方元件與授權資訊
 
 Hermes Agent
-Official source: https://github.com/NousResearch/hermes-agent
-Upstream framework license page: https://github.com/NousResearch/hermes-agent/blob/main/LICENSE
-The upstream page identifies MIT License, Copyright (c) 2025 Nous Research.
-This package references the framework; it does not bundle its engine. Hermes, its scheduler and computer-use framework are not presented as original project code.
+官方原始碼：https://github.com/NousResearch/hermes-agent
+授權頁：https://github.com/NousResearch/hermes-agent/blob/main/LICENSE
+上游以 MIT License 發布，Copyright (c) 2025 Nous Research。
+Hermes 的代理、排程與電腦操作框架為第三方元件；本 repo 不包含其引擎。
 
-Models and services
-Groq and its hosted models provide task-analysis inference. The original source snapshot has a configurable model with llama-3.1-8b-instant as the default. Actual runtime use remains to be verified.
-Discord, Google Calendar, Windows and Chrome provide the platform and desktop environment. Their services are not components authored by the project owner.
+模型與平台
+Groq 及其供應模型提供任務分析；Discord、Google Calendar 與 Windows 提供平台環境。
+各服務依各自的使用條款運作。
 
-Python dependencies
-The reviewed bot subset uses Python, discord.py, aiohttp, aiosqlite and SQLite. The dependency reference is in bot-source/requirements-reference.txt. Third-party software remains subject to its own terms and license notices.
+Python 套件
+bot 模組使用 discord.py、aiohttp、aiosqlite、python-dotenv 與 SQLite 等元件。
+依賴名稱見 bot-source/requirements-reference.txt；各套件保留原有授權與聲明。
 
-Owner-exported helper and skill references
-The supplied skill reference lists author Hermes Agent, version 1.2.1 and an MIT tag. Those original metadata tags are preserved as source information, not treated as independently verified authorship or a license grant over every related file.
-The owner export includes inputs from other AI handoffs. Precise provenance and required notices should be confirmed before public release.
+應用程式來源與貢獻
+Bot 模組來自專案擁有者的 DC-Discord-Bot 專案，保留任務、流程與簽到相關部分。
+專案擁有者定義社團需求、規則、操作流程與驗證要求，並與 AI 工具協作實作及調整。
+Calendar 讀取器為本專案的應用整合程式；沒有宣稱自行開發 Hermes 框架或訓練底層模型。
 
-Project license
-No root license was present in the reviewed private bot snapshot. This draft does not assign a new blanket license or change ownership. The final repository should include the owner's chosen project license and any verified notices required for the materials it actually redistributes.
+專案授權
+本 repo 尚未提供整體程式的統一授權。第三方元件仍適用各自的授權與權利聲明。

@@ -155,7 +155,7 @@ class CalendarPortal:
         # strict-origin preserves the origin without leaking ticket/code URL paths.
         headers = {'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin',
                    'X-Content-Type-Options': 'nosniff',
-                   'Content-Security-Policy': "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}
+                   'Content-Security-Policy': "default-src 'none'; form-action 'self' https://accounts.google.com; frame-ancestors 'none'; base-uri 'none'"}
         try:
             # Do not trust arbitrary Host/Forwarded headers from a public tunnel.
             expected_host=urlsplit(self.config.base_url).netloc

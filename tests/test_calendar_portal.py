@@ -70,6 +70,7 @@ class PortalTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.post('/begin', data={'csrf': row['csrf']},
                 headers=self.headers(cookie), allow_redirects=False)
         self.assertEqual(response.status, 303)
+        self.assertIn("form-action 'self' https://accounts.google.com;",response.headers['Content-Security-Policy'])
         response = await self.client.get('/oauth/google/callback?state=synthetic-state&code=synthetic-code',
             headers=self.headers(cookie), allow_redirects=False)
         self.assertEqual(response.status, 303)

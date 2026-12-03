@@ -20,6 +20,7 @@ try {
   let r=await worker.fetch(new Request(origin+'/'),{});
   assert.equal(r.status,200);assert.match(await r.text(),/不需要建立 bot/);
   assert.equal(r.headers.get('Referrer-Policy'),'strict-origin');
+  assert.match(r.headers.get('Content-Security-Policy'),/form-action 'self' https:\/\/accounts\.google\.com;/);
   r=await worker.fetch(new Request(origin+'/privacy'),{SUPPORT_EMAIL:'<script>'});
   assert.match(await r.text(),/&lt;script&gt;/);
   r=await worker.fetch(new Request(origin+'/connect?t=synthetic'),{});assert.equal(r.status,503);

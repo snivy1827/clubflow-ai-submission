@@ -34,7 +34,7 @@ The historical workflow references Chrome and the Discord desktop app. The imple
 - Duplicate checking, Discord field verification and the bot's created attendance record.
 - When permitted, cancellation of the exact test record and confirmation of the result.
 
-Earlier real-calendar checks were read-only. In a separately authorized test, a private secondary calendar and two synthetic events were created, and Hermes created one self-targeted Discord test attendance with points and mentions disabled. A second batch search found that one post and skipped creation. Raw private screenshots were reviewed but are not distributed. Test resources are retained. No task-model call, attendance response, cancellation or new schedule was exercised. See [the sanitized E2E evidence](../evidence/calendar-discord-e2e-2026-12-03.json).
+Earlier real-calendar checks were read-only. In a separately authorized test, a private secondary calendar and two synthetic events were created, and Hermes created one self-targeted Discord test attendance with `record_points=False` and `mention_targets=False` explicitly selected. A second batch search found that one post and skipped creation. Raw private screenshots were reviewed but are not distributed. Test resources are retained. No task-model call, attendance response, cancellation or new schedule was exercised. See [the sanitized E2E evidence](../evidence/calendar-discord-e2e-2026-12-03.json).
 
 ## Reviewer access
 

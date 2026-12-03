@@ -30,7 +30,12 @@
     "second_batch_search_count": 1,
     "duplicate_found_action": "skip; no second create",
     "attendance_response_buttons_clicked": false,
-    "cancelled_or_deleted": false
+    "cancelled_or_deleted": false,
+    "mention_option_verified": true,
+    "mention_targets_option_selected": false,
+    "operator_mention_visible": true,
+    "notification_delivery_verified": false,
+    "second_search_message_link_matches_created": true
   },
   "execution": {
     "calendar_read_browser_required": false,
@@ -55,6 +60,7 @@
     "Batch-marker lookup demonstrated workflow deduplication; date/group-wide deduplication and server-side idempotency were not validated.",
     "No task-model call, attendance response, due-time reminder or settlement was exercised.",
     "The test announcement remains active and targets only the operator; existing bot reminder behavior may still run.",
-    "Not a reproducible complete installation, public demo, video, or locked-screen reliability claim."
+    "Not a reproducible complete installation, public demo, video, or locked-screen reliability claim.",
+    "mention_targets=False was visually selected, but the announcement displays the operator mention. Notification delivery was not checked; no notification-free outcome is claimed."
   ]
 }

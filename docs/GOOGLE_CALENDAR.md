@@ -49,6 +49,8 @@ CLUBFLOW_OAUTH_PORT=8765
 4. HTTPS reverse proxy 將這個專用網域轉送到 bot 主機的 `127.0.0.1:8765`，保留原 Host。不要直接開放此本機 HTTP port。關閉 proxy／負載平衡器的 query string、Cookie 與 Authorization 紀錄；bot 本身不啟用網頁 access log。
 5. 重新啟動測試 bot。以一般 Discord 成員、自己的 Google 測試帳戶完成授權、選日曆、建簽到、回覆與斷線。
 
+若需要讓固定 HTTPS 入口轉送到獨立的 bot 主機，可使用 [HTTPS gateway](../web-gateway/README.md)。兩端設定同一個隨機共享密鑰後，Python 會要求合法 gateway 的驗證標頭，不接受僅偽造 Host 的直接要求。
+
 這個 Python 網頁服務和 Discord bot 在同一個 process，提供者需持續代管 bot 與 HTTPS 入口。它不會自行部署、建立 OAuth Client 或開通公開授權。只部署靜態頁面無法取代此服務。
 
 Google OAuth 處於 External／Testing 時，須將試玩者加入 test users；這個限制不適合不預先登記的評審。要讓任意外部 Google 帳戶授權，提供者須完成適合該應用的發布與必要驗證，準備自己的隱私權政策、應用資料及網域驗證。正式開放前，請以未列為 test user 的外部帳戶驗收，並查閱 Google 對目前 scopes 的要求。

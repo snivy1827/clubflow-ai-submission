@@ -38,6 +38,7 @@ class PortalConfig:
     client_secret: str = ''
     base_url: str = ''
     port: int = 8765
+    gateway_secret: str = ''
 
     @property
     def enabled(self):
@@ -49,6 +50,8 @@ class PortalConfig:
             raise ValueError('Google OAuth 必須同時設定 Client ID、Secret 及 HTTPS 網址。')
         if not 1024 <= self.port <= 65535:
             raise ValueError('OAuth 連接埠必須介於 1024 與 65535。')
+        if self.gateway_secret and (len(self.gateway_secret)<32 or not self.gateway_secret.isascii()):
+            raise ValueError('HTTPS relay secret 必須至少 32 個 ASCII 字元。')
         if self.enabled:
             p = urlsplit(self.base_url)
             if (p.scheme != 'https' or not p.hostname or p.username or p.password
@@ -153,7 +156,12 @@ class CalendarPortal:
                    'Content-Security-Policy': "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}
         try:
             # Do not trust arbitrary Host/Forwarded headers from a public tunnel.
-            if request.host != urlsplit(self.config.base_url).netloc:
+            expected_host=urlsplit(self.config.base_url).netloc
+            if self.config.gateway_secret:
+                if (not secrets.compare_digest(request.headers.get('X-ClubFlow-Proxy-Token',''),self.config.gateway_secret)
+                        or request.headers.get('X-ClubFlow-Original-Host') != expected_host):
+                    raise web.HTTPForbidden()
+            elif request.host != expected_host:
                 raise web.HTTPForbidden()
             if request.method == 'POST' and request.headers.get('Origin') != self.config.base_url:
                 raise web.HTTPForbidden()

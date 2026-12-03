@@ -152,6 +152,18 @@ class PortalTests(unittest.IsolatedAsyncioTestCase):
         response = await self.client.get('/calendars', headers=self.headers(cookie))
         self.assertEqual(response.status, 400)
 
+    async def test_gateway_requires_secret_even_if_host_is_forged(self):
+        self.portal.config=PortalConfig('test-client','test-secret','https://portal.example',
+                                      gateway_secret='synthetic-relay-key-only-for-tests')
+        link=self.portal.issue_link(101)
+        path='/connect?'+link.split('?',1)[1]
+        response=await self.client.get(path,headers=self.headers())
+        self.assertEqual(response.status,403)
+        response=await self.client.get(path,headers={**self.headers(),
+            'X-ClubFlow-Proxy-Token':self.portal.config.gateway_secret,
+            'X-ClubFlow-Original-Host':'portal.example','Host':'synthetic.trycloudflare.com'})
+        self.assertEqual(response.status,200)
+
 
 class EventTests(unittest.TestCase):
     def test_all_day_events_rejected(self):

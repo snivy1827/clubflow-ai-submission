@@ -63,7 +63,7 @@ def read_settings(path: Path, *, token_required=True) -> Settings:
     try:
         oauth = PortalConfig(data.get('GOOGLE_OAUTH_CLIENT_ID') or '',
             data.get('GOOGLE_OAUTH_CLIENT_SECRET') or '', data.get('CLUBFLOW_OAUTH_BASE_URL') or '',
-            int(data.get('CLUBFLOW_OAUTH_PORT') or 8765))
+            int(data.get('CLUBFLOW_OAUTH_PORT') or 8765), data.get('CLUBFLOW_OAUTH_GATEWAY_SECRET') or '')
         oauth.validate()
     except ValueError as exc:
         raise ConfigurationError(str(exc)) from None

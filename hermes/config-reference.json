@@ -21,7 +21,12 @@
   ],
   "credentials_included": false,
   "production_profile_changed": false,
-  "product_runtime_tests_performed": false,
   "calendar_api_read_verified_2026_12_03": true,
-  "api_attendance_adaptation_installed": false
+  "api_attendance_adaptation_installed": false,
+  "calendar_read_adapter_implemented": true,
+  "calendar_read_adapter_isolated_tests_passed": true,
+  "calendar_read_adapter_same_source_live_smoke_passed": true,
+  "hermes_test_profile_installed": false,
+  "full_product_end_to_end_verified": false,
+  "calendar_adapter_runtime_tests_performed": true
 }

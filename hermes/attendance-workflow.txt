@@ -22,7 +22,7 @@ Selection and timing rules from the owner materials
 Desktop and form workflow
 1. Complete the API read and verify the intended calendar identity first. Then verify the current interactive desktop and Discord application. A Chrome Calendar window is unnecessary for the proposed API path.
 2. The Windows helper provides desktop, lock-state, foreground-window and Chrome-profile checks. It does not itself read all calendar semantics or fill the Discord form.
-3. Hermes would consume structured Calendar API results for selection, then use computer-use to operate the Discord GUI. Only the API read was live-verified on 2026-12-03; this combined path has not been installed or run.
+3. The implemented calendar_api/reader.py returns structured class/timing candidates. Its isolated tests and same-source live read passed on 2026-12-03. Hermes would consume those candidates before Discord GUI work. The combined path has not been installed or run; candidate execution_permitted is always false.
 4. Select the actual channel and role, calculate the deadline, and prepare a test attendance form. A proposed search string is not evidence that the role has been selected.
 5. Read back each relevant field, then submit once only within the agreed test scope.
 6. Read back both the public post and the bot's record ID. An open form or a successful tool return alone is not a created attendance record.

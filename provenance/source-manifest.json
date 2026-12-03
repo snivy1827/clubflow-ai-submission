@@ -171,5 +171,14 @@
     "production_repository_modified": false,
     "hermes_settings_modified": false,
     "hackathon_submitted": false
+  },
+  "new_competition_code": {
+    "date": "2026-12-03",
+    "directory": "hermes/calendar_api/",
+    "implementation": "Codex at the project owner's request; club rules from the reviewed project materials",
+    "validation_record": "evidence/calendar-adapter-validation-2026-12-03.json",
+    "production_deployed": false,
+    "hermes_framework_modified": false,
+    "credentials_included": false
   }
 }

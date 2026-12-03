@@ -3,7 +3,8 @@
 This directory is the Hermes-related part of the project. It contains application-level workflow and helper references, not the Hermes framework itself.
 
 - `attendance-workflow.txt`: competition workflow and verification rules; API adaptation remains uninstalled.
-- `calendar-api-simplification.md`: verified read capability, proposed simplification and remaining acceptance checks.
+- `calendar_api/`: runnable read-only adapter, loopback synthetic API, example configuration and tests.
+- `calendar-api-simplification.md`: implemented read layer and remaining Discord acceptance checks.
 - `job-spec.example.json`: disabled, non-installable reference specification.
 - `config-reference.json`: required test inputs and unresolved runtime-version information.
 - `references/`: selected owner skill and historical verification references.

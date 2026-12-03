@@ -2,9 +2,9 @@
 
 2026-12-03 已實測工作筆電 `owner` 的既有 `club` 帳號可透過 API 讀取指定社團日曆及未來七天活動，不需開啟瀏覽器。參賽版可省去開 Chrome、切 Google 帳號、尋找日曆和從畫面抄錄活動的步驟。
 
-本文件只整理改版設計。正式技能、設定與排程維持原狀；尚未把這個設計裝入測試 profile，亦未完成 API 到 Discord 的整段測試。
+日曆讀取層已實作於 [calendar_api/](calendar_api/README.md)，獨立 venv 的24項合成測試、命令列示範及同份程式的 Google API 唯讀實測均通過。測試環境為獨立 Python 程式，未建立或修改 Hermes profile；正式技能、設定與排程維持原狀。API 到 Discord 的整段測試仍未執行。
 
-## 建議流程
+## 參賽版流程
 
 1. 使用獨立測試 profile 的測試 Google 帳號。先以 `calendarList.list` 取得完整分頁，確認日曆身分、時區與讀取權限，選定明確的 `calendarId`；`primary` 不代表社團日曆。
 2. 以台灣時間記錄本次查詢起點與七天後終點，呼叫 `events.list`，設定 `singleEvents=true`、`orderBy=startTime`、`showDeleted=false`，讀完所有 `nextPageToken`。Google 的時間條件可能包含跨過區間起點的活動，後續仍須依原規則判斷活動日期與截止。
@@ -28,10 +28,10 @@ flowchart LR
 
 可分享證據見 [唯讀查核紀錄](../evidence/calendar-api-check-2026-12-03.json)，只放去識別結果；實際帳號、日曆ID、活動標題與成員資料不放參賽 repo。
 
-## 還要補的驗收
+## 驗收進度
 
-- 在獨立測試 profile 實作 API 讀取；目前 owner 的 `google_api.py calendar list` 已支援帳號及日曆選擇，但只處理一次回應，尚未涵蓋完整分頁與日曆清單識別。這次查核另外完整追完分頁，沒有修改它。
-- 使用合成活動測試：兩頁以上、跨月日期、重複社課、全天活動、缺少地點／身分組、一般借用、取消活動、過期及 API 失敗；預期結果與實際結果分開保存。
+- 日曆讀取層已在獨立環境完成；owner 原有 wrapper 未改動。新程式完整追蹤日曆與活動分頁、保留個別重複場次、依社課與發文窗口產生候選。所有候選仍需 Discord 查重，且 `execution_permitted=false`。
+- 合成測試已涵蓋兩頁以上、跨月／跨年、重複社課、全天活動、缺少地點／身分組、一般借用、取消活動、過期、API 失敗及分頁迴圈；實際結果見 [程式驗收紀錄](../evidence/calendar-adapter-validation-2026-12-03.json)。
 - 在測試 Discord 完成查重、身分組、截止、送出與讀回驗證，再錄製去識別展示。Calendar API 成功不代表這些步驟已通過。
 
 日曆讀取可不依賴 Chrome；Discord 簽到仍需可操作的桌面。這次沒有實作背景化 Discord API、鎖屏操作或正式排程遷移，也沒有為了參賽複製整個 Hermes 框架。

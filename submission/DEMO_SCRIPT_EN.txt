@@ -14,7 +14,7 @@ Visual: administrator checks the owner and deadline, confirms the candidate, and
 Brief negative example: a tentative idea remains discussion, or a held/cancelled plan is not silently presented as confirmed work.
 
 01:20–02:20 | Hermes class attendance workflow
-Visual: once the test adaptation is implemented, show a synthetic eligible event in a redacted Calendar API result, its group and date. The existing read-only check is not a filmed end-to-end demo. Explain the five-day opening window and previous-day 20:00 deadline.
+Visual: use hermes/calendar_api/reader.py in fixture mode to show a synthetic eligible event in a redacted Calendar API result, its group and date. The existing read-only check is not a filmed end-to-end demo. Explain the five-day opening window and previous-day 20:00 deadline.
 Narration: "Hermes follows our club-specific workflow, reads the calendar, checks for duplicates and operates the existing bot through Discord's interface."
 Visual: show the duplicate check, selected role/channel, form fields and the created public attendance post with its test record ID.
 Required evidence: distinguish proposed values from actual selected values, and the filled form from the created record. Do not use the old #24/#25 records as newly created results.

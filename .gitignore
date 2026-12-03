@@ -13,6 +13,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.calendar-test-env/
 venv/
 .pytest_cache/
 node_modules/

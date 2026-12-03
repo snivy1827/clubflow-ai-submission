@@ -16,11 +16,15 @@ The LLM integration uses the Groq service and a configurable hosted model. It is
 
 The owner export contains club-specific attendance rules, a GUI workflow, Windows desktop checks, a helper and a test reference. The Hermes framework, its scheduler and computer-use tooling are third-party components. Other AI handoff material was an input to the process and must not be described as entirely original owner work.
 
+## Calendar read adapter added on 2026-12-03
+
+At the owner's request, Codex implemented `hermes/calendar_api/` in the separate competition repository. This new application code covers read-only Calendar HTTP access, pagination, explicit calendar selection, class/timing candidates and isolated tests. The synthetic tests and a live read-only smoke exercised the same reader source. The owner supplied the project constraints and club workflow. This is AI-assisted implementation, not a claim of handwritten code or a new Hermes framework. No formal profile, bot or schedule was modified.
+
 ## AI-assisted preparation
 
 Codex reviewed the supplied repository snapshot and owner export, selected the two workflows, prepared this draft, made synthetic scenarios and documented source edits. Those activities did not change the production systems or independently rerun the historical product tests.
 
-The draft does not claim that all underlying work was completed during the hackathon. This preparation added documentation, a redacted source subset, a demonstration plan and provenance records; it did not add or deploy new product features.
+The draft does not claim that all underlying work was completed during the hackathon. The initial preparation added documentation, a redacted source subset, a demonstration plan and provenance records. On 2026-12-03 the separate Calendar read-and-plan adapter was implemented and tested; no new feature was deployed to production.
 
 ## Prior-work disclosure to complete
 

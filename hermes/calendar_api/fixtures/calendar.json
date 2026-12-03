@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "reference_time": "2026-12-01T09:00:00+08:00",
+  "calendars": {
+    "": {"items": [{"id":"synthetic-personal-calendar","summary":"合成私人日曆","primary":true,"timeZone":"Asia/Taipei","accessRole":"owner"}],"nextPageToken":"calendar-page-2"},
+    "calendar-page-2": {"items":[{"id":"synthetic-club-calendar","summary":"合成社團日曆","primary":false,"timeZone":"Asia/Taipei","accessRole":"reader"}]}
+  },
+  "events": {
+    "": {"items":[
+      {"id":"class-instance-1","recurringEventId":"class-series","summary":"社課 @甲班","status":"confirmed","start":{"dateTime":"2026-12-06T19:00:00+08:00"},"end":{"dateTime":"2026-12-06T21:00:00+08:00"},"location":"示範教室0516"},
+      {"id":"room-booking","summary":"社辦借用｜合成人物","status":"confirmed","start":{"dateTime":"2026-12-04T13:30:00+08:00"},"end":{"dateTime":"2026-12-04T14:30:00+08:00"},"location":"社辦"}
+    ],"nextPageToken":"event-page-2"},
+    "event-page-2": {"items":[
+      {"id":"class-instance-2","recurringEventId":"class-series","summary":"社課 @甲班","status":"confirmed","start":{"dateTime":"2026-12-07T19:00:00+08:00"},"end":{"dateTime":"2026-12-07T21:00:00+08:00"},"location":"示範教室0516"}
+    ]}
+  }
+}

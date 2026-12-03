@@ -32,10 +32,11 @@
   "next_step": "Translate into the pinned runtime's supported format in a separate test profile; no configuration was installed by this preparation.",
   "calendar_read_design": {
     "mode": "Google Calendar API",
-    "status": "read capability verified; attendance adaptation not installed",
+    "status": "read-only adapter implemented and isolated-tested; combined attendance flow not installed",
     "calendar_selection": "explicit TEST_CALENDAR_ID after calendarList.list; never assume primary",
     "pagination": "calendarList.list and events.list until no nextPageToken",
     "recurrence": "singleEvents=true; orderBy=startTime",
-    "discord_actions": "existing GUI workflow; not a direct bot API"
+    "discord_actions": "existing GUI workflow; not a direct bot API",
+    "source": "calendar_api/reader.py"
   }
 }

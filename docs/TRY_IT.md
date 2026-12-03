@@ -10,7 +10,11 @@
 
 This review path makes no network requests and does not start a bot, a model call or a scheduled job.
 
-## A runnable demo is a separate preparation step
+## Run the Calendar adapter in isolation
+
+Follow [the adapter guide](../hermes/calendar_api/README.md) to create a standalone Python environment and run its synthetic HTTP tests and CLI. No real credentials, Hermes installation or Discord server are needed for this reproducible read-and-plan demonstration. Live read-only access was verified separately with existing authorization; no formal profile was cloned or installed.
+
+## A complete runnable demo is a separate preparation step
 
 The bot source here is a focused subset, not the full application's launchable repository. The Hermes references retain disabled entrypoints and placeholders. No installation command in this draft should be taken to promise an already validated end-to-end setup.
 
@@ -20,7 +24,7 @@ For a future demo, prepare a separate test Discord application/server, a test ca
 
 For Hermes, use a separate test profile with the actual supported computer-use tooling and a recorded runtime version. Translate the reference specification into the runtime's supported configuration, keep the schedule disabled, and check the complete user-approved test workflow before any automated run.
 
-The historical workflow references Chrome and the Discord desktop app. The proposed API-read adaptation removes Chrome Calendar reading; Discord GUI steps still require an unlocked interactive Windows desktop. Calendar-only access was verified separately on 2026-12-03; the combined adaptation still needs implementation and testing. It does not claim operation through a locked screen or guaranteed unattended reliability.
+The historical workflow references Chrome and the Discord desktop app. The implemented API-read adapter removes Chrome Calendar reading; Discord GUI steps still require an unlocked interactive Windows desktop. Calendar-only access was verified separately on 2026-12-03; the combined adaptation still needs implementation and testing. It does not claim operation through a locked screen or guaranteed unattended reliability.
 
 ## What a tester must demonstrate
 
@@ -30,7 +34,7 @@ The historical workflow references Chrome and the Discord desktop app. The propo
 - Duplicate checking, Discord field verification and the bot's created attendance record.
 - When permitted, cancellation of the exact test record and confirmation of the result.
 
-Creating Discord messages or attendance records, calling the model, using real accounts, enabling a schedule or recording real screens are not actions performed by this preparation. They require the separately agreed test scope.
+A real Calendar account was used only for a read-only smoke test with protected files unchanged. Creating Discord messages or attendance records, calling the task model, enabling a schedule or recording real screens were not performed by this preparation. They require the separately agreed test scope.
 
 ## Reviewer access
 

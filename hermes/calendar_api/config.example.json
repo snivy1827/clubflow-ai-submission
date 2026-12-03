@@ -1,0 +1,9 @@
+{
+  "calendar_id": "synthetic-club-calendar",
+  "groups": {
+    "甲班": {"default_location": "0516"},
+    "乙班": {"default_location": "社辦"}
+  },
+  "multi_group_default_location": "0516",
+  "location_aliases": {"示範教室0516": "0516", "示範教室 0516": "0516"}
+}

@@ -16,9 +16,9 @@ The source snapshot defaults to `llama-3.1-8b-instant`; the deployed model and s
 
 ### 2. From a class calendar to attendance
 
-The competition draft now proposes **Google Calendar API reads**, followed by the existing club-specific class selection, timing rules, duplicate checks and Discord desktop `/sign create` procedure. A read-only check on 2026-12-03 verified access to the intended shared club calendar and all three events in the next seven days without opening a browser. Two were class events and one was a room booking.
+The competition version now includes an **implemented, read-only Google Calendar API adapter**, followed by the existing club-specific class selection, timing rules, duplicate checks and Discord desktop `/sign create` procedure. A read-only check on 2026-12-03 verified access to the intended shared club calendar and all three events in the next seven days without opening a browser. Two were class events and one was a room booking.
 
-Only the Calendar read was exercised. The API-based attendance workflow has **not** been installed, scheduled or tested end to end. The existing production workflow and historical references still read Calendar through Chrome. Discord creation and verification remain **GUI interaction**; no direct Hermes-to-bot API is claimed. See [the simplified flow](hermes/calendar-api-simplification.md).
+The [runnable adapter](hermes/calendar_api/README.md) passed 24 isolated synthetic HTTP/rule tests and a live read-only smoke test using the same source. It outputs attendance candidates with `execution_permitted=false`; it does not send Discord messages. Only the Calendar read and candidate preparation were exercised. The API-based attendance workflow has **not** been installed, scheduled or tested end to end. The existing production workflow and historical references still read Calendar through Chrome. Discord creation and verification remain **GUI interaction**; no direct Hermes-to-bot API is claimed. See [the simplified flow](hermes/calendar-api-simplification.md).
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
   C --> D[Task candidate]
   D --> E[Administrator review]
   E --> F[Custom Discord bot task workflow]
-  G[Google Calendar API: read verified] --> H[Hermes attendance rules: draft adaptation]
+  G[Calendar API adapter: isolated tests passed] --> H[Class and timing candidates: no action permission]
   H --> I[Discord GUI: /sign create]
   I --> J[Custom bot attendance record]
 ```
@@ -37,7 +37,7 @@ flowchart LR
 | Directory | Contents |
 |---|---|
 | `bot-source/` | Relevant bot modules with deployment-specific IDs removed; source-review subset |
-| `hermes/` | Club attendance workflow, helper and test references, configuration specification |
+| `hermes/` | Runnable Calendar API adapter and isolated tests; attendance workflow and historical helper references |
 | `demo/` | Synthetic task and attendance scenarios, with expected outcomes |
 | `evidence/` | Source-based evidence and validation boundaries |
 | `submission/` | English Devpost draft, proposed demo script and readiness checklist |
@@ -48,7 +48,7 @@ flowchart LR
 
 Start with [the walkthrough](docs/TRY_IT.md), [the demo scenarios](demo/README.md) and [the evidence ledger](evidence/README.md).
 
-This is a **submission-materials and source-review draft**. The bot subset omits the original process entrypoint; the Hermes helper references have disabled execution entrypoints; the job specification is not an installable cron export. A separately configured test environment and recorded demonstration are still pending. There is no live demo URL or video link to claim at this stage.
+This is a **submission-materials and source-review draft**. The bot subset omits the original process entrypoint; the Hermes helper references have disabled execution entrypoints; the job specification is not an installable cron export. The Calendar adapter has its own tested Python environment; a complete bot/Hermes/Discord test environment and recorded demonstration are still pending. There is no live demo URL or video link to claim at this stage.
 
 ## Evidence available now
 
@@ -56,6 +56,7 @@ This is a **submission-materials and source-review draft**. The bot subset omits
 - Owner-exported Hermes attendance skill, Windows helper and test-reference files.
 - Historical reports describing two scheduler-driven attendance tests on 2026-11-29, including creation, readback and cancellation.
 - A 2026-12-03 read-only Calendar API check, with sanitized results in [the evidence record](evidence/calendar-api-check-2026-12-03.json).
+- Implemented Calendar reader: 24 isolated tests, fixture CLI and same-source live smoke; [sanitized validation record](evidence/calendar-adapter-validation-2026-12-03.json).
 - Archive and source-copy integrity checks. Historical screenshots are not included and have not been independently re-inspected in this review.
 
 These are separate from live product validation. The new check read Calendar only; it did not execute a task, create attendance, or run a production schedule. See [the readiness checklist](submission/READINESS_CHECKLIST.txt).

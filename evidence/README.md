@@ -21,6 +21,12 @@ The owner materials describe two scheduler-driven tests on 2026-11-29, covering 
 
 The owner report states that 28 of 29 selected source files had identical whole-file hashes before and after the export. The cron file differed as runtime fields advanced, while the normalized definitions for three long-term club jobs matched. The private before/after inventory was not supplied, so this remains an execution-side report rather than an independent source-state audit.
 
+## Implemented Calendar adapter
+
+The separate competition adapter in `hermes/calendar_api/` passed 24 synthetic HTTP/rule tests in a fresh Python venv plus a fixture CLI demonstration. The same LF-normalized reader source also passed a live Google API smoke in isolated Python mode from the work laptop's Temp directory. That test used the previously authorized club account only in memory; it did not copy credentials, install a Hermes profile or modify formal settings. Protected file content/size/mtime and cron JSON content matched before and after. See [the sanitized validation record](calendar-adapter-validation-2026-12-03.json).
+
+The live output contained three events: one class after its deadline, one non-class room booking and one candidate still requiring Discord duplicate checking. No Discord operation or schedule ran. Temporary test-source files were staged outside formal profiles; normal gateway access records may be retained.
+
 ## Not yet demonstrated by this package
 
 - A newly verified successful model call and the resulting task-confirmation flow.

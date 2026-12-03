@@ -15,5 +15,9 @@
   "public_release_status": "not authorized by this repository-creation step",
   "last_materials_update": "2026-12-03",
   "calendar_api_read_verified": true,
-  "api_attendance_adaptation_installed": false
+  "api_attendance_adaptation_installed": false,
+  "calendar_read_adapter_implemented": true,
+  "calendar_read_adapter_isolated_tests_passed": true,
+  "calendar_read_adapter_same_source_live_smoke_passed": true,
+  "hermes_test_profile_installed": false
 }

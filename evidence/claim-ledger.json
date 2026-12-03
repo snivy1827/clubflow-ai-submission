@@ -32,6 +32,15 @@
       "date": "2026-12-03",
       "record": "calendar-api-check-2026-12-03.json",
       "combined_attendance_flow_verified": false
+    },
+    {
+      "claim": "Competition Calendar read-and-plan adapter is implemented and tested",
+      "level": "24 isolated synthetic tests, CLI smoke and same-source live read-only smoke",
+      "date": "2026-12-03",
+      "live_verified": true,
+      "record": "calendar-adapter-validation-2026-12-03.json",
+      "production_deployed": false,
+      "combined_attendance_flow_verified": false
     }
   ],
   "not_claimed": [

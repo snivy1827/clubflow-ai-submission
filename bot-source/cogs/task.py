@@ -752,6 +752,14 @@ class Task(commands.Cog):
             if has_deliverables
             else "工作完成後按「提交完成」回報即可。"
         )
+        if status == STATUS_PENDING_REVIEW:
+            finish_instruction = "已提交成果，等待下任務者驗收。"
+        elif status == STATUS_COMPLETED:
+            finish_instruction = "任務已驗收完成。"
+        elif status == STATUS_CANCELLED:
+            finish_instruction = "任務已取消。"
+        elif status == STATUS_REJECTED:
+            finish_instruction = "請依退回原因修改成果，完成後再按「提交完成」。"
         return (
             f"## 📌 {title.strip()}\n"
             f"**負責人**：<@{assignee_id}>\n"
@@ -931,8 +939,20 @@ class Task(commands.Cog):
             except Exception:
                 return
         try:
+            current = await self._task_by_thread(int(task['thread_id']))
+            if current is None:
+                return
             message = await thread.fetch_message(int(task["starter_message_id"]))
-            await message.edit(view=view)
+            kwargs = {'view': view}
+            # Workflow starter content is maintained by TaskWorkflow.
+            if (current.get('task_type') or 'single') != 'workflow':
+                kwargs.update(content=self._post_content(
+                    title=current['title'], assignee_id=int(current['assignee_id']),
+                    creator_id=int(current['creator_id']), deadline_ts=int(current['deadline_ts']),
+                    description=current['description'], deliverables=current['deliverables'],
+                    status=current['status']) + f"\n**提醒設定**：{self._task_reminder_text(current)}",
+                    allowed_mentions=discord.AllowedMentions.none())
+            await message.edit(**kwargs)
         except Exception:
             logging.exception("failed to edit task starter view: %s", task.get("task_id"))
 
@@ -1547,6 +1567,7 @@ class Task(commands.Cog):
             )
             await db.commit()
         await self._set_status_tag(interaction.channel, STATUS_PENDING_REVIEW)
+        await self._edit_starter_view(task, None)
         await interaction.response.send_message(
             "📤 **任務已提交驗收**\n"
             f"<@{task['creator_id']}>，{interaction.user.mention} 已提交 **{task['title']}**。\n"
@@ -1620,6 +1641,7 @@ class Task(commands.Cog):
             )
             await db.commit()
         await self._set_status_tag(thread, STATUS_IN_PROGRESS)
+        await self._edit_starter_view(task, TaskSubmitOnlyView(self))
         try:
             await interaction.message.edit(view=None)
         except Exception:

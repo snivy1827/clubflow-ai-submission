@@ -18,7 +18,7 @@ The source snapshot defaults to `llama-3.1-8b-instant`; the deployed model and s
 
 The competition version now includes an **implemented, read-only Google Calendar API adapter**, followed by the existing club-specific class selection, timing rules, duplicate checks and Discord desktop `/sign create` procedure. A read-only check on 2026-12-03 verified access to the intended shared club calendar and all three events in the next seven days without opening a browser. Two were class events and one was a room booking.
 
-The [runnable adapter](hermes/calendar_api/README.md) passed 24 isolated synthetic HTTP/rule tests and a live read-only smoke test using the same source. It outputs attendance candidates with `execution_permitted=false`; it does not send Discord messages. Only the Calendar read and candidate preparation were exercised. The API-based attendance workflow has **not** been installed, scheduled or tested end to end. The existing production workflow and historical references still read Calendar through Chrome. Discord creation and verification remain **GUI interaction**; no direct Hermes-to-bot API is claimed. See [the simplified flow](hermes/calendar-api-simplification.md).
+The [runnable adapter](hermes/calendar_api/README.md) passed 24 isolated synthetic HTTP/rule tests and a live read-only smoke test using the same source. It outputs attendance candidates with `execution_permitted=false`; it does not send Discord messages. A supervised synthetic end-to-end test on 2026-12-03 used a separate private test calendar and the existing Discord test room. Hermes owner checked for the batch, created one self-targeted attendance post with points and mentions disabled, read back the public post and bot record, then found the same single post and skipped another create. [Sanitized test evidence](evidence/calendar-discord-e2e-2026-12-03.json) records the limits. This was an interactive test with manual Discord opening and one-time action approvals; the adaptation has **not** been installed as a formal skill or scheduled. The existing production workflow and historical references still read Calendar through Chrome. Discord creation and verification remain **GUI interaction**; no direct Hermes-to-bot API is claimed. See [the simplified flow](hermes/calendar-api-simplification.md).
 
 ```mermaid
 flowchart LR
@@ -57,9 +57,10 @@ This is a **submission-materials and source-review draft**. The bot subset omits
 - Historical reports describing two scheduler-driven attendance tests on 2026-11-29, including creation, readback and cancellation.
 - A 2026-12-03 read-only Calendar API check, with sanitized results in [the evidence record](evidence/calendar-api-check-2026-12-03.json).
 - Implemented Calendar reader: 24 isolated tests, fixture CLI and same-source live smoke; [sanitized validation record](evidence/calendar-adapter-validation-2026-12-03.json).
+- A supervised Calendar API → Hermes → Discord synthetic attendance test, including creation/readback and a second batch search that skipped duplicate creation.
 - Archive and source-copy integrity checks. Historical screenshots are not included and have not been independently re-inspected in this review.
 
-These are separate from live product validation. The new check read Calendar only; it did not execute a task, create attendance, or run a production schedule. See [the readiness checklist](submission/READINESS_CHECKLIST.txt).
+The earlier read-only checks remain separate from the newly supervised synthetic attendance test. No task-model run or production schedule was exercised. See [the readiness checklist](submission/READINESS_CHECKLIST.txt).
 
 ## Scope
 

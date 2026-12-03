@@ -11,7 +11,7 @@
   "production_bot_modified": false,
   "hermes_formal_settings_modified": false,
   "hackathon_submitted": false,
-  "readiness": "reference materials draft; live demo, test setup and prior-work eligibility remain pending",
+  "readiness": "materials and one supervised synthetic attendance test; public demo, reproducible setup, task-model test and prior-work eligibility pending",
   "public_release_status": "not authorized by this repository-creation step",
   "last_materials_update": "2026-12-03",
   "calendar_api_read_verified": true,
@@ -19,5 +19,7 @@
   "calendar_read_adapter_implemented": true,
   "calendar_read_adapter_isolated_tests_passed": true,
   "calendar_read_adapter_same_source_live_smoke_passed": true,
-  "hermes_test_profile_installed": false
+  "hermes_test_profile_installed": false,
+  "calendar_discord_supervised_synthetic_e2e_verified": true,
+  "calendar_discord_unattended_verified": false
 }

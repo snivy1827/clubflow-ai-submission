@@ -22,11 +22,11 @@ Selection and timing rules from the owner materials
 Desktop and form workflow
 1. Complete the API read and verify the intended calendar identity first. Then verify the current interactive desktop and Discord application. A Chrome Calendar window is unnecessary for the proposed API path.
 2. The Windows helper provides desktop, lock-state, foreground-window and Chrome-profile checks. It does not itself read all calendar semantics or fill the Discord form.
-3. The implemented calendar_api/reader.py returns structured class/timing candidates. Its isolated tests and same-source live read passed on 2026-12-03. Hermes would consume those candidates before Discord GUI work. The combined path has not been installed or run; candidate execution_permitted is always false.
+3. The implemented calendar_api/reader.py returns structured class/timing candidates. Its isolated tests and same-source live read passed on 2026-12-03. Hermes would consume those candidates before Discord GUI work. A supervised synthetic combined path was exercised on 2026-12-03 (see evidence/calendar-discord-e2e-2026-12-03.json); no formal adaptation was installed or scheduled. Candidate execution_permitted remains false; the test action had separate explicit user authorization.
 4. Select the actual channel and role, calculate the deadline, and prepare a test attendance form. A proposed search string is not evidence that the role has been selected.
 5. Read back each relevant field, then submit once only within the agreed test scope.
 6. Read back both the public post and the bot's record ID. An open form or a successful tool return alone is not a created attendance record.
-7. Follow the separately agreed test cleanup. The materials preparation did not create, cancel or click attendance responses.
+7. Follow the separately agreed test cleanup. The separately authorized 2026-12-03 synthetic test created one self-targeted post and retained it; no cancellation or attendance response was performed.
 
 Test-only examples
 - Title: 社課簽到串（測試）

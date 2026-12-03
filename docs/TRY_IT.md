@@ -24,7 +24,7 @@ For a future demo, prepare a separate test Discord application/server, a test ca
 
 For Hermes, use a separate test profile with the actual supported computer-use tooling and a recorded runtime version. Translate the reference specification into the runtime's supported configuration, keep the schedule disabled, and check the complete user-approved test workflow before any automated run.
 
-The historical workflow references Chrome and the Discord desktop app. The implemented API-read adapter removes Chrome Calendar reading; Discord GUI steps still require an unlocked interactive Windows desktop. Calendar-only access was verified separately on 2026-12-03; the combined adaptation still needs implementation and testing. It does not claim operation through a locked screen or guaranteed unattended reliability.
+The historical workflow references Chrome and the Discord desktop app. The implemented API-read adapter removes Chrome Calendar reading; Discord GUI steps still require an unlocked interactive Windows desktop. Calendar-only access and one supervised synthetic combined test were verified separately on 2026-12-03. The combined test used the existing owner profile and bot, with manual Discord opening and per-action approvals; it is not an installed test-profile distribution. It does not claim operation through a locked screen or guaranteed unattended reliability.
 
 ## What a tester must demonstrate
 
@@ -34,7 +34,7 @@ The historical workflow references Chrome and the Discord desktop app. The imple
 - Duplicate checking, Discord field verification and the bot's created attendance record.
 - When permitted, cancellation of the exact test record and confirmation of the result.
 
-A real Calendar account was used only for a read-only smoke test with protected files unchanged. Creating Discord messages or attendance records, calling the task model, enabling a schedule or recording real screens were not performed by this preparation. They require the separately agreed test scope.
+Earlier real-calendar checks were read-only. In a separately authorized test, a private secondary calendar and two synthetic events were created, and Hermes created one self-targeted Discord test attendance with points and mentions disabled. A second batch search found that one post and skipped creation. Raw private screenshots were reviewed but are not distributed. Test resources are retained. No task-model call, attendance response, cancellation or new schedule was exercised. See [the sanitized E2E evidence](../evidence/calendar-discord-e2e-2026-12-03.json).
 
 ## Reviewer access
 

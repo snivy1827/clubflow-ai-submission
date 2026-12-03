@@ -27,10 +27,16 @@ The separate competition adapter in `hermes/calendar_api/` passed 24 synthetic H
 
 The live output contained three events: one class after its deadline, one non-class room booking and one candidate still requiring Discord duplicate checking. No Discord operation or schedule ran. Temporary test-source files were staged outside formal profiles; normal gateway access records may be retained.
 
+## Supervised synthetic API-to-Discord test — 2026-12-03
+
+A separate private test calendar contained two synthetic events. The same reader produced one eligible class and skipped the room booking. After the user manually opened Discord, Hermes owner operated the existing bot in the authorized test room with individually reviewed one-time approvals. The first unique batch search had no results; one self-targeted attendance was submitted with points and mentions disabled. The public announcement, deadline and bot record confirmation were independently visually reviewed. A second batch search found the single announcement and no further create was made.
+
+See [the sanitized E2E record](calendar-discord-e2e-2026-12-03.json). This validates one interactive execution, not date/group-wide deduplication, bot backend idempotency or unattended scheduling. Test calendar/events and the announcement remain for owner review; no response or cancellation was performed. Raw screenshots and tool logs contain private context and are excluded.
+
 ## Not yet demonstrated by this package
 
 - A newly verified successful model call and the resulting task-confirmation flow.
-- A newly verified GUI attendance run or presentation-safe recording.
+- A presentation-safe recording or independently reproducible complete installation.
 - Reliable unattended or locked-screen operation.
 - The exact current model, framework revision, production deployment or external account health.
 - Measured time savings, adoption, scale or learning outcomes.

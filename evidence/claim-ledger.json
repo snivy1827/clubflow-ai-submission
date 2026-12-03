@@ -41,6 +41,15 @@
       "record": "calendar-adapter-validation-2026-12-03.json",
       "production_deployed": false,
       "combined_attendance_flow_verified": false
+    },
+    {
+      "claim": "One supervised synthetic Calendar API to Hermes owner to Discord attendance flow passed with batch-marker deduplication",
+      "level": "actual API candidate and independently reviewed GUI results",
+      "date": "2026-12-03",
+      "live_verified": true,
+      "record": "calendar-discord-e2e-2026-12-03.json",
+      "unattended_verified": false,
+      "production_deployed": false
     }
   ],
   "not_claimed": [
@@ -48,6 +57,8 @@
     "question bank",
     "measured time savings",
     "current unattended reliability",
-    "a live end-to-end task or attendance test performed in this draft"
+    "a newly verified live task-model end-to-end test",
+    "general date/group deduplication or backend idempotency",
+    "an unattended or scheduled API attendance adaptation"
   ]
 }

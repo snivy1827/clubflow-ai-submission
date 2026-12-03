@@ -72,6 +72,8 @@ Copy-Item bot-source/.env.example private/.env
 | `clubflow-audit` | 私訊操作紀錄 |
 | `ClubFlow 測試學員` | 可自願加入的簽到測試對象，角色本身沒有伺服器權限 |
 
+`setup` 也會在任務論壇建立「試玩」分類標籤，供 `/try task` 及管理員建立任務時選用；保留既有標籤，重複執行不會重複新增。
+
 後兩個頻道建立為一般成員不可見。初始化結果保存於 `private/server-<Application ID>-<Guild ID>.json`；重複 setup 會重用同名且類型相符的資源。若 Discord 不允許建立論壇，請先確認該伺服器的論壇功能是否可用，再重試；不要以文字頻道代替論壇。
 
 ## 5. 啟動 bot

@@ -112,6 +112,17 @@ async def check_identity(client, settings):
     if app.id != settings.application_id:
         raise ConfigurationError('Token 所屬 Application ID 不符；停止，沒有同步指令或建立資源。')
 
+async def ensure_trial_forum_tags(forum):
+    # Task.create_task_from_values requires an existing category tag, distinct
+    # from status tags. Keep every existing tag and make setup repeatable.
+    matches=[tag for tag in forum.available_tags if tag.name=='試玩']
+    if len(matches)>1:
+        raise ConfigurationError('測試論壇有多個「試玩」標籤，請先確認。')
+    if not matches:
+        if len(forum.available_tags)>=20:
+            raise ConfigurationError('測試論壇標籤已滿，無法新增「試玩」分類。')
+        await forum.create_tag(name='試玩',reason='ClubFlow test setup: task category')
+
 async def provision_server(client, settings: Settings) -> dict:
     await check_identity(client, settings)
     guild = await client.fetch_guild(settings.guild_id)
@@ -142,6 +153,7 @@ async def provision_server(client, settings: Settings) -> dict:
     chat=await channel('clubflow-chat')
     attendance=await channel('clubflow-sign')
     forum=await channel('clubflow-tasks',forum=True)
+    await ensure_trial_forum_tags(forum)
     admin=await channel('clubflow-admin',private=True)
     audit=await channel('clubflow-audit',private=True)
     data={'application_id':settings.application_id,'guild_id':guild.id,'category_id':category.id,

@@ -48,4 +48,27 @@ class IdentityTests(unittest.IsolatedAsyncioTestCase):
             await bot.provision_server(client,bot.Settings('synthetic',1,2,Path('private')))
         client.fetch_guild.assert_not_awaited()
 
+class ForumSetupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_fresh_forum_gets_required_category_and_repeated_setup_reuses_it(self):
+        forum=SimpleNamespace(available_tags=[])
+        async def create_tag(**kwargs):
+            forum.available_tags.append(SimpleNamespace(name=kwargs['name']))
+        forum.create_tag=AsyncMock(side_effect=create_tag)
+        await bot.ensure_trial_forum_tags(forum)
+        await bot.ensure_trial_forum_tags(forum)
+        self.assertEqual([tag.name for tag in forum.available_tags],['試玩'])
+        forum.create_tag.assert_awaited_once()
+
+    async def test_existing_forum_tags_are_preserved(self):
+        existing=[SimpleNamespace(name='待確認'),SimpleNamespace(name='專屬分類')]
+        forum=SimpleNamespace(available_tags=existing.copy(),create_tag=AsyncMock())
+        await bot.ensure_trial_forum_tags(forum)
+        self.assertEqual(forum.available_tags,existing)
+        forum.create_tag.assert_awaited_once_with(name='試玩',reason='ClubFlow test setup: task category')
+
+    async def test_full_forum_stops_before_changing_tags(self):
+        forum=SimpleNamespace(available_tags=[SimpleNamespace(name=str(i)) for i in range(20)],create_tag=AsyncMock())
+        with self.assertRaises(bot.ConfigurationError):await bot.ensure_trial_forum_tags(forum)
+        forum.create_tag.assert_not_awaited()
+
 if __name__=='__main__':unittest.main()

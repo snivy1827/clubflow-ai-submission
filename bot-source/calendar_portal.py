@@ -151,7 +151,9 @@ class CalendarPortal:
 
     @web.middleware
     async def guard(self, request, handler):
-        headers = {'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+        # HTML form POSTs under no-referrer send Origin:null, breaking our CSRF guard.
+        # strict-origin preserves the origin without leaking ticket/code URL paths.
+        headers = {'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin',
                    'X-Content-Type-Options': 'nosniff',
                    'Content-Security-Policy': "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}
         try:

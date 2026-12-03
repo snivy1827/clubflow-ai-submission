@@ -59,6 +59,7 @@ class PortalTests(unittest.IsolatedAsyncioTestCase):
         link = self.portal.issue_link(user_id)
         response = await self.client.get('/connect?' + link.split('?', 1)[1], headers=self.headers())
         self.assertEqual(response.status, 200)
+        self.assertEqual(response.headers['Referrer-Policy'], 'strict-origin')
         cookie = response.headers['Set-Cookie'].split(';')[0]
         sid = cookie.split('=', 1)[1]
         return link, cookie, self.portal.sessions[sid]
@@ -100,6 +101,9 @@ class PortalTests(unittest.IsolatedAsyncioTestCase):
         _, cookie, row = await self.session()
         response = await self.client.post('/begin', data={'csrf': row['csrf']},
             headers={**self.headers(cookie), 'Origin': 'https://attacker.example'})
+        self.assertEqual(response.status, 403)
+        response = await self.client.post('/begin', data={'csrf': row['csrf']},
+            headers={**self.headers(cookie), 'Origin': 'null'})
         self.assertEqual(response.status, 403)
         response = await self.client.post('/begin', data={'csrf': 'wrong'}, headers=self.headers(cookie))
         self.assertEqual(response.status, 403)

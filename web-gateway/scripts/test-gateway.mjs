@@ -19,6 +19,7 @@ globalThis.fetch=async(input,options)=>{
 try {
   let r=await worker.fetch(new Request(origin+'/'),{});
   assert.equal(r.status,200);assert.match(await r.text(),/不需要建立 bot/);
+  assert.equal(r.headers.get('Referrer-Policy'),'strict-origin');
   r=await worker.fetch(new Request(origin+'/privacy'),{SUPPORT_EMAIL:'<script>'});
   assert.match(await r.text(),/&lt;script&gt;/);
   r=await worker.fetch(new Request(origin+'/connect?t=synthetic'),{});assert.equal(r.status,503);
@@ -26,9 +27,12 @@ try {
   assert.equal(called,0);
   r=await worker.fetch(new Request(origin+'/begin',{method:'POST',headers:{Origin:'https://attacker.example'}}),env);
   assert.equal(r.status,403);assert.equal(called,0);
+  r=await worker.fetch(new Request(origin+'/begin',{method:'POST',headers:{Origin:'null'}}),env);
+  assert.equal(r.status,403);assert.equal(called,0);
   r=await worker.fetch(new Request(origin+'/connect?t=synthetic',{headers:{Authorization:'must-not-forward',
     Cookie:'hosting_session=must-not-forward; __Host-clubflow=synthetic-browser-session; other_session=must-not-forward'}}),env);
   assert.equal(r.status,200);assert.equal(r.headers.get('X-Private'),null);assert.equal(called,1);
+  assert.equal(r.headers.get('Referrer-Policy'),'strict-origin');
   r=await worker.fetch(new Request(origin+'/select',{method:'POST',body:'x'.repeat(8193),headers:{Origin:origin}}),env);
   assert.equal(r.status,413);assert.equal(called,1);
   globalThis.fetch=async()=>new Response('',{status:303,headers:{Location:'https://attacker.example'}});

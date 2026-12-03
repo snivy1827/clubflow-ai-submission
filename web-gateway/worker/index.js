@@ -6,7 +6,8 @@ const routes = new Map([
 ]);
 const headers = {
   'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store',
-  'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff',
+  // Preserve Origin on native form POSTs without including ticket/code paths in Referer.
+  'Referrer-Policy':'strict-origin', 'X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
 };
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

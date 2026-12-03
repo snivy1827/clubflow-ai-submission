@@ -39,6 +39,7 @@ Copy-Item bot-source/.env.example private/.env
 | `DISCORD_TOKEN` | 專用 bot token |
 | `DISCORD_APPLICATION_ID` | 該 application 的 ID |
 | `GUILD_ID` | 要測試的伺服器 ID |
+| `CLUBFLOW_REVIEWER_DEMO` | 專用評審伺服器可設 `true`，開放受限的本人試玩指令 |
 | `TASK_DETECT_AI_ENABLED` | 先用 `false`；要測模型時改 `true` |
 | `GROQ_API_KEY` | 啟用 AI 時填自己的 Groq key |
 | `TASK_DETECT_GROQ_MODEL` | Groq 提供的模型 ID，預設 `openai/gpt-oss-20b` |
@@ -84,6 +85,8 @@ Copy-Item bot-source/.env.example private/.env
 關閉時按 `Ctrl+C`；下次直接執行 `run`，不必重做 setup。
 
 ## 6. 用另一個帳號驗證
+
+評審可直接使用已啟用的 `/try` 入口，無需管理員權限，見 [試玩指南](TRY_DEMO.md)。下列步驟供提供者驗證原有管理指令的權限限制。
 
 邀請另一位真人測試者加入測試伺服器，保留一般成員權限。
 

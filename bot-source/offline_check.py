@@ -55,7 +55,7 @@ async def run():
             guild.get_member.side_effect=lambda uid:{101:admin,102:member,103:outsider}.get(uid)
             def interaction(user):
                 return SimpleNamespace(user=user,guild=guild,guild_id=2,
-                    response=SimpleNamespace(defer=AsyncMock(),send_message=AsyncMock(),send_modal=AsyncMock()),
+                    response=SimpleNamespace(defer=AsyncMock(),send_message=AsyncMock(),send_modal=AsyncMock(),is_done=lambda:False),
                     followup=SimpleNamespace(send=AsyncMock()))
             # Invoke the actual slash-command callback as a non-admin.
             denied=interaction(member)
@@ -116,6 +116,14 @@ async def run():
             await bot.tree.get_command('clubflow_join').callback(join)
             member.add_roles.assert_awaited_once()
             passed('self_join_assigns_only_unprivileged_test_role')
+            with patch.object(bot,'get_guild',return_value=guild):
+                deferred=interaction(outsider)
+                deferred.response.is_done=lambda:True
+                self_payload={**payload,'target_role_ids':[],'target_user_id':outsider.id}
+                await sign._create_sign_from_payload(deferred,self_payload)
+                deferred.response.defer.assert_not_awaited()
+                assert (await sign._event_by_id(2))['created_by']==outsider.id
+            passed('self_scoped_attendance_accepts_deferred_interaction')
     print(json.dumps({'ok':True,'scope':'offline real Cog and SQLite integration; synthetic Discord network boundary',
         'cases_passed':len(results),'cases':results,'discord_login_performed':False,
         'real_multi_account_test_performed':False,'real_model_call_performed':False},ensure_ascii=True,indent=2))

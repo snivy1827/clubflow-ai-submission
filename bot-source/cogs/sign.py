@@ -745,7 +745,8 @@ class Sign(commands.Cog):
         )
 
     async def _create_sign_from_payload(self, interaction: discord.Interaction, payload: dict):
-        await interaction.response.defer(ephemeral=True)
+        if not interaction.response.is_done():
+            await interaction.response.defer(ephemeral=True)
         channel = interaction.guild.get_channel(payload["channel_id"]) if interaction.guild else None
         if not isinstance(channel, discord.TextChannel):
             return await interaction.followup.send("找不到公告頻道。", ephemeral=True)

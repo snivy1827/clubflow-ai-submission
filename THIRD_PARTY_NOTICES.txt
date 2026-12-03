@@ -11,7 +11,7 @@ Groq 及其供應模型提供任務分析；Discord、Google Calendar 與 Window
 各服務依各自的使用條款運作。
 
 Python 套件
-bot 模組使用 discord.py、aiohttp、aiosqlite、python-dotenv 與 SQLite 等元件。
+bot 模組使用 discord.py、aiohttp、aiosqlite、python-dotenv、Google Auth OAuthlib 與 SQLite 等元件。
 依賴名稱見 requirements.txt；各套件保留原有授權與聲明。
 
 應用程式來源與貢獻

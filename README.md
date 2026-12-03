@@ -13,6 +13,14 @@ ClubFlow AI 結合 Discord bot、Google Calendar API 與 Hermes，讓幹部在�
 | 社課候選整理 | 以 Calendar API 讀取未來七天，套用身分組、地點及發文窗口規則 |
 | Discord 簽到 | 查重後建立公告，讓成員回覆；核對公開公告與簽到編號 |
 
+## 評審／訪客試玩
+
+使用作品提供者的專用試玩伺服器時，只需 Discord 帳號與邀請連結，不需管理員權限或安裝。在 `#clubflow-chat` 使用 `/try help`，可建立自己的試玩任務與簽到。
+
+提供者開通 Google OAuth 後，可用 `/try connect_calendar` 在網頁授權自己的 Google、選日曆與活動，再用 `/try sign source:google` 建立本人簽到。詳見 [Google Calendar 授權與使用](docs/GOOGLE_CALENDAR.md)。
+
+操作方式與提供者的開放步驟見 [試玩指南](docs/TRY_DEMO.md)。以下安裝步驟供自行部署使用。
+
 ## 快速開始
 
 需要 Python 3.12 與 Git。開啟 Windows PowerShell：
@@ -47,6 +55,8 @@ python -m venv .venv
 完整設定、初始化資源與跨帳號操作步驟見 [從零安裝指南](docs/INSTALL.md)。
 
 ## 使用自己的日曆
+
+在試玩伺服器使用自己的 Google 帳戶，請依 [網頁授權步驟](docs/GOOGLE_CALENDAR.md) 操作。以下供自行部署 Hermes 社課規則使用：
 
 1. 準備具有活動讀取權限的 Google 帳號與明確的日曆 ID。
 2. 複製 `hermes/calendar_api/config.example.json` 至自己的 `private/calendar-config.json`。

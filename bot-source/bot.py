@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import logging
 import os
@@ -14,6 +14,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from dotenv import dotenv_values
+from calendar_portal import CalendarPortal, PortalConfig
 
 ROOT = Path(__file__).resolve().parent.parent
 FEATURES = ('cogs.sign', 'cogs.task', 'cogs.task_workflow', 'cogs.task_detect')
@@ -30,6 +31,8 @@ class Settings:
     ai_enabled: bool = False
     groq_key: str = ''
     groq_model: str = 'openai/gpt-oss-20b'
+    reviewer_demo: bool = False
+    calendar_oauth: PortalConfig = field(default_factory=PortalConfig)
 
     @property
     def manifest_path(self):
@@ -57,8 +60,16 @@ def read_settings(path: Path, *, token_required=True) -> Settings:
     key = data.get('GROQ_API_KEY') or ''
     if ai and not key:
         raise ConfigurationError('啟用 AI 時需要 GROQ_API_KEY；可先設 false 測試任務及簽到。')
+    try:
+        oauth = PortalConfig(data.get('GOOGLE_OAUTH_CLIENT_ID') or '',
+            data.get('GOOGLE_OAUTH_CLIENT_SECRET') or '', data.get('CLUBFLOW_OAUTH_BASE_URL') or '',
+            int(data.get('CLUBFLOW_OAUTH_PORT') or 8765))
+        oauth.validate()
+    except ValueError as exc:
+        raise ConfigurationError(str(exc)) from None
     return Settings(token, app_id, guild_id, path.resolve().parent, ai, key,
-                    data.get('TASK_DETECT_GROQ_MODEL') or 'openai/gpt-oss-20b')
+                    data.get('TASK_DETECT_GROQ_MODEL') or 'openai/gpt-oss-20b',
+                    str(data.get('CLUBFLOW_REVIEWER_DEMO') or 'false').lower() in {'1','true','yes'}, oauth)
 
 def invite_url(settings: Settings) -> str:
     permissions = discord.Permissions(view_channel=True, send_messages=True,
@@ -152,6 +163,7 @@ class GuildCommandTree(app_commands.CommandTree):
 class ClubFlowBot(commands.Bot):
     def __init__(self,settings: Settings,manifest: dict):
         self.settings,self.manifest=settings,manifest
+        self.calendar_portal = CalendarPortal(settings.calendar_oauth)
         intents=discord.Intents.default();intents.members=True;intents.message_content=True
         super().__init__(command_prefix=commands.when_mentioned,intents=intents,
                          tree_cls=GuildCommandTree,application_id=settings.application_id)
@@ -166,7 +178,11 @@ class ClubFlowBot(commands.Bot):
         async def status(interaction: discord.Interaction):
             await interaction.response.send_message(
                 'ClubFlow 已啟動。\n任務：/task create、/task workflow\n簽到：/sign create\n'
-                '候選：/taskdetect inbox\nAI 模型分析：'+('已設定' if settings.ai_enabled else '關閉，使用規則整理'),ephemeral=True)
+                '候選：/taskdetect inbox\nAI 模型分析：'+('已設定' if settings.ai_enabled else '關閉，使用規則整理')+
+                ('\n評審試玩：在 #clubflow-chat 使用 /try help' if settings.reviewer_demo else ''),ephemeral=True)
+        if settings.reviewer_demo:
+            from reviewer import register
+            register(self)
 
     async def load_features(self):
         from db import init_db
@@ -183,6 +199,12 @@ class ClubFlowBot(commands.Bot):
         guild=discord.Object(id=self.settings.guild_id)
         self.tree.copy_global_to(guild=guild)
         await self.tree.sync(guild=guild)
+        if self.settings.reviewer_demo:
+            await self.calendar_portal.start()
+
+    async def close(self):
+        await self.calendar_portal.close()
+        await super().close()
 
     async def on_ready(self):
         logging.info('ClubFlow ready; four feature modules loaded; guild commands synchronized.')

@@ -25,7 +25,7 @@
 在已有 Google 授權的執行環境，執行：
 
 ```powershell
-.\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json
+.\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json
 ```
 
 執行端需預先安全提供 `CLUBFLOW_CALENDAR_ACCESS_TOKEN`。完整 JSON 含本次活動與識別資料，應留在自己的受控環境。

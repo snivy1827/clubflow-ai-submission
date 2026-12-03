@@ -7,13 +7,13 @@
 需要 Python 3.10 以上，僅使用標準函式庫。從 repo 根目錄執行：
 
 ```powershell
-python -m venv --without-pip .calendar-test-env
+python -m venv --without-pip .venv
 ```
 
 ## 2. 先執行合成示範
 
 ```powershell
-.\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
+.\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
 ```
 
 預設為 `--mode fixture`。程式只連接 `127.0.0.1` 的合成服務，使用合成 token；固定日期讓範例結果可重現。
@@ -54,7 +54,7 @@ python -m venv --without-pip .calendar-test-env
 讀取器使用提供的 token，不負責登入或刷新授權。它只向固定的 Google Calendar API 端點發送 GET。
 
 ```powershell
-.\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json
+.\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json
 ```
 
 省略 `--now` 時，以本次台灣時間查詢未來七天。要查看筆數與狀態摘要，可加上 `--summary-only`；建立公告需要完整輸出的活動明細。
@@ -93,7 +93,7 @@ python -m venv --without-pip .calendar-test-env
 ## 執行測試
 
 ```powershell
-.\.calendar-test-env\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
 ```
 
 API 參考：[CalendarList.list](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list)、[Events.list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)。

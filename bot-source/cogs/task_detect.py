@@ -840,7 +840,7 @@ class TaskDetect(commands.Cog):
         self.ai_enabled = _env_bool("TASK_DETECT_AI_ENABLED", True)
         self.ai_provider = "groq"
         self.ai_api_key = (os.getenv("GROQ_API_KEY") or "").strip()
-        self.ai_model = (os.getenv("TASK_DETECT_GROQ_MODEL") or "llama-3.1-8b-instant").strip()
+        self.ai_model = (os.getenv("TASK_DETECT_GROQ_MODEL") or "openai/gpt-oss-20b").strip()
         self.ai_timeout_seconds = max(5, min(60, _env_int("TASK_DETECT_AI_TIMEOUT_SECONDS", 25)))
         self.ai_max_output_tokens = max(1000, min(8000, _env_int("TASK_DETECT_AI_MAX_OUTPUT_TOKENS", 2000)))
         self.ai_debounce_seconds = max(3, min(60, _env_int("TASK_DETECT_AI_DEBOUNCE_SECONDS", 10)))

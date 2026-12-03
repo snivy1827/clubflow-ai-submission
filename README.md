@@ -13,29 +13,38 @@ ClubFlow AI 結合 Discord bot、Google Calendar API 與 Hermes，讓幹部在�
 | 社課候選整理 | 以 Calendar API 讀取未來七天，套用身分組、地點及發文窗口規則 |
 | Discord 簽到 | 查重後建立公告，讓成員回覆；核對公開公告與簽到編號 |
 
-## 快速開始：執行日曆示範
+## 快速開始
 
-需要 Python 3.10 以上。開啟 Windows PowerShell，下載專案後執行示範；示範使用合成資料，不需要 Google 憑證、Hermes 或 Discord。
+需要 Python 3.12 與 Git。開啟 Windows PowerShell：
 
 ```powershell
 git clone https://github.com/snivy1827/clubflow-ai-submission.git
 cd clubflow-ai-submission
-python -m venv --without-pip .calendar-test-env
-.\.calendar-test-env\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B bot-source/bot.py offline-check
+.\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
 ```
 
-程式會啟動本機合成 Calendar 服務、完整讀取分頁，再輸出 JSON。範例使用固定日期，會得到三筆活動的判斷：一筆待 Discord 查重、一筆非社課略過、一筆尚未開放。
+前兩個示範不需要帳號或金鑰：`offline-check` 使用空白資料庫與合成 Discord 對象，檢查模組、權限和簽到狀態；日曆指令則輸出社課候選。這些本機示範不會登入 Discord、發送訊息或呼叫模型。
 
-重點欄位：
+## 啟動 Discord bot
 
-| 欄位 | 用途 |
-|---|---|
-| `ok`、`pagination_complete` | 確認查詢成功且資料完整 |
-| `plans[].decision` | 判斷是否進入查重、略過或交由管理員確認 |
-| `class_date`、`start`、`end`、`location` | 準備公告的活動資訊 |
-| `opening`、`deadline` | 發文開放與回覆截止時間 |
+1. 建立專用 Discord application 和測試伺服器，在 Developer Portal 啟用 Members 與 Message Content Intent。
+2. 將 `bot-source/.env.example` 複製到 `private/.env`，填入 bot token、Application ID 與伺服器 ID。
+3. 執行 `invite`，開啟輸出的網址將 bot 加入測試伺服器。
+4. 執行 `setup` 建立測試頻道與角色，再執行 `run`。
 
-讀取器輸出候選資料；簽到建立由 Discord bot 處理。
+```powershell
+.\.venv\Scripts\python.exe -B bot-source/bot.py doctor
+.\.venv\Scripts\python.exe -B bot-source/bot.py invite
+.\.venv\Scripts\python.exe -B bot-source/bot.py setup
+.\.venv\Scripts\python.exe -B bot-source/bot.py run
+```
+
+看到 `ClubFlow ready` 後，在 Discord 使用 `/clubflow_status`。管理員可用 `/task create`、`/task workflow`、`/sign create`；一般測試成員可用 `/clubflow_join` 加入簽到對象。
+
+完整設定、初始化資源與跨帳號操作步驟見 [從零安裝指南](docs/INSTALL.md)。
 
 ## 使用自己的日曆
 
@@ -48,7 +57,7 @@ python -m venv --without-pip .calendar-test-env
 
 ## 使用 Discord 任務
 
-需要已部署並載入相關 Cog 的 Discord bot。此 repo 提供模組原始碼；完整 bot 的啟動程式與部署環境由宿主專案提供。
+先依安裝指南啟動本 repo 的 bot，再到指定測試伺服器操作。
 
 管理員可從 `/taskdetect inbox` 檢視聊天整理出的候選，也可使用 `/task create` 建立任務，或用 `/task workflow` 建立多步驟流程。
 
@@ -69,17 +78,19 @@ Discord 操作需要可使用的桌面 App。社課預設課前五天開放、�
 ## 目錄
 
 ```text
-bot-source/           Discord 任務、流程與簽到模組
+bot-source/           bot 啟動程式、任務／簽到模組與離線整合示範
 hermes/calendar_api/  可獨立執行的日曆讀取器、設定範例與測試
 hermes/skills/        Hermes 社課簽到操作技能
 docs/                 任務及簽到操作指南
 examples/             合成對話與社課情境
+tests/                安裝設定測試
+requirements.txt      Python 套件版本
 ```
 
 ## 執行日曆測試
 
 ```powershell
-.\.calendar-test-env\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
 ```
 
 ## 第三方元件

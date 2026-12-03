@@ -6,13 +6,13 @@ Convert an eligible class event from the designated club calendar into an attend
 
 Inputs
 - Current date/time in Asia/Taipei.
-- A test or otherwise explicitly authorized club calendar viewed in Chrome.
+- A test or otherwise explicitly authorized calendar read through Google Calendar API. This is the competition adaptation; the historical production reference used Chrome.
 - Event title, date, start/end time, location and mapped target group.
 - The intended Discord server/channel and the bot's /sign create interface.
 - Existing attendance posts for duplicate checking.
 
 Selection and timing rules from the owner materials
-1. Read the current date through the following seven days, including the complete event details.
+1. Resolve the designated calendarId using calendarList.list, including every page. Query the next seven days with events.list, singleEvents=true and orderBy=startTime; follow every nextPageToken. Read only the fields needed for the attendance rules. See calendar-api-simplification.md.
 2. Process titles containing 社課 and ending in a configured target group such as @甲班 or @乙班. Ignore other event types. These are example labels, not production identifiers.
 3. The opening date is five calendar days before the class. The attendance deadline is 20:00 on the previous calendar day, in Asia/Taipei.
 4. Before opening, skip. Between opening and deadline, an eligible missing post may be prepared. After the deadline, do not backfill.
@@ -20,9 +20,9 @@ Selection and timing rules from the owner materials
 6. A changed/cancelled class requires review rather than an automatic cancellation/repost decision.
 
 Desktop and form workflow
-1. Use the current desktop/window context and verify the intended Chrome profile and Discord application.
+1. Complete the API read and verify the intended calendar identity first. Then verify the current interactive desktop and Discord application. A Chrome Calendar window is unnecessary for the proposed API path.
 2. The Windows helper provides desktop, lock-state, foreground-window and Chrome-profile checks. It does not itself read all calendar semantics or fill the Discord form.
-3. Hermes uses the computer-use framework to inspect the calendar and operate the Discord GUI.
+3. Hermes would consume structured Calendar API results for selection, then use computer-use to operate the Discord GUI. Only the API read was live-verified on 2026-12-03; this combined path has not been installed or run.
 4. Select the actual channel and role, calculate the deadline, and prepare a test attendance form. A proposed search string is not evidence that the role has been selected.
 5. Read back each relevant field, then submit once only within the agreed test scope.
 6. Read back both the public post and the bot's record ID. An open form or a successful tool return alone is not a created attendance record.

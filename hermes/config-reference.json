@@ -6,18 +6,22 @@
     "upstream": "https://github.com/NousResearch/hermes-agent",
     "observed_owner_cli_version": "Hermes Agent vunknown (2026.9.24)",
     "runtime_commit": null,
-    "version_pin_status": "pending"
+    "version_pin_status": "pending",
+    "observed_owner_session_version_2026_12_03": "0.23.5",
+    "observed_owner_session_release_date_2026_12_03": "2026.9.24"
   },
   "reference_skill_version": "1.2.1",
   "test_environment_inputs": [
     "separate Hermes test profile",
     "interactive Windows desktop",
-    "authorized Chrome test profile and calendar",
+    "authorized test Google account and explicit calendarId (API-read adaptation)",
     "Discord test server/channel/roles",
     "supported computer-use tooling",
     "separate bot data directory"
   ],
   "credentials_included": false,
   "production_profile_changed": false,
-  "product_runtime_tests_performed": false
+  "product_runtime_tests_performed": false,
+  "calendar_api_read_verified_2026_12_03": true,
+  "api_attendance_adaptation_installed": false
 }

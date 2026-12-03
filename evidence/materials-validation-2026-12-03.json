@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03",
+  "scope": "Calendar read evidence and documentation update",
+  "json_files_parsed": [
+    "checksums.json",
+    "demo/attendance-scenarios.json",
+    "demo/task-scenarios.json",
+    "evidence/calendar-api-check-2026-12-03.json",
+    "evidence/claim-ledger.json",
+    "evidence/package-validation.json",
+    "hermes/config-reference.json",
+    "hermes/job-spec.example.json",
+    "provenance/source-manifest.json",
+    "repository-status.json"
+  ],
+  "local_markdown_links_valid": true,
+  "reference_job_still_disabled": true,
+  "bot_source_and_historical_hermes_copies_changed": false,
+  "new_materials_live_target_and_high_confidence_secret_patterns": [],
+  "api_read_success_evidence_included": true,
+  "api_attendance_adaptation_installed": false,
+  "combined_attendance_e2e_verified": false,
+  "production_settings_changed": false,
+  "limits": [
+    "Pattern checks are not a guarantee against every possible private detail.",
+    "Static materials checks do not test model calls or Discord actions."
+  ]
+}

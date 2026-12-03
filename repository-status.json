@@ -12,5 +12,8 @@
   "hermes_formal_settings_modified": false,
   "hackathon_submitted": false,
   "readiness": "reference materials draft; live demo, test setup and prior-work eligibility remain pending",
-  "public_release_status": "not authorized by this repository-creation step"
+  "public_release_status": "not authorized by this repository-creation step",
+  "last_materials_update": "2026-12-03",
+  "calendar_api_read_verified": true,
+  "api_attendance_adaptation_installed": false
 }

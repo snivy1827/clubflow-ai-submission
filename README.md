@@ -2,7 +2,7 @@
 
 **AI-assisted task management and attendance workflows for student clubs.**
 
-Working title · private submission repository · prepared on 2026-11-30 · not yet submitted
+Working title · private submission repository · updated on 2026-12-03 · not yet submitted
 
 Student-club work is often distributed across chat messages, calendars and attendance posts. ClubFlow AI brings two existing workflows into one project: a custom Discord bot that uses an LLM to identify actionable tasks, and a club-specific Hermes workflow that operates the attendance interface through the desktop.
 
@@ -16,9 +16,9 @@ The source snapshot defaults to `llama-3.1-8b-instant`; the deployed model and s
 
 ### 2. From a class calendar to attendance
 
-A customized Hermes workflow reads a designated club calendar in Chrome, identifies eligible classes and their target groups, checks whether attendance already exists, and uses the Discord desktop application's `/sign create` interface. The custom bot owns the resulting attendance record.
+The competition draft now proposes **Google Calendar API reads**, followed by the existing club-specific class selection, timing rules, duplicate checks and Discord desktop `/sign create` procedure. A read-only check on 2026-12-03 verified access to the intended shared club calendar and all three events in the next seven days without opening a browser. Two were class events and one was a room booking.
 
-The workflow includes timing rules, duplicate checks, field-by-field verification and a Windows desktop helper. It uses **GUI interaction**, rather than a claimed direct HTTP, CLI or MCP integration with the bot.
+Only the Calendar read was exercised. The API-based attendance workflow has **not** been installed, scheduled or tested end to end. The existing production workflow and historical references still read Calendar through Chrome. Discord creation and verification remain **GUI interaction**; no direct Hermes-to-bot API is claimed. See [the simplified flow](hermes/calendar-api-simplification.md).
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
   C --> D[Task candidate]
   D --> E[Administrator review]
   E --> F[Custom Discord bot task workflow]
-  G[Club calendar in Chrome] --> H[Hermes with club attendance rules]
+  G[Google Calendar API: read verified] --> H[Hermes attendance rules: draft adaptation]
   H --> I[Discord GUI: /sign create]
   I --> J[Custom bot attendance record]
 ```
@@ -55,9 +55,10 @@ This is a **submission-materials and source-review draft**. The bot subset omits
 - Bot task-detection, task workflow and attendance source reviewed at a fixed repository commit.
 - Owner-exported Hermes attendance skill, Windows helper and test-reference files.
 - Historical reports describing two scheduler-driven attendance tests on 2026-11-29, including creation, readback and cancellation.
+- A 2026-12-03 read-only Calendar API check, with sanitized results in [the evidence record](evidence/calendar-api-check-2026-12-03.json).
 - Archive and source-copy integrity checks. Historical screenshots are not included and have not been independently re-inspected in this review.
 
-These are separate from live product validation. No production flow was executed while preparing this draft. See [the readiness checklist](submission/READINESS_CHECKLIST.txt).
+These are separate from live product validation. The new check read Calendar only; it did not execute a task, create attendance, or run a production schedule. See [the readiness checklist](submission/READINESS_CHECKLIST.txt).
 
 ## Scope
 

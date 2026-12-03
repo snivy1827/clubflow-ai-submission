@@ -20,7 +20,7 @@ For a future demo, prepare a separate test Discord application/server, a test ca
 
 For Hermes, use a separate test profile with the actual supported computer-use tooling and a recorded runtime version. Translate the reference specification into the runtime's supported configuration, keep the schedule disabled, and check the complete user-approved test workflow before any automated run.
 
-The draft references an unlocked interactive Windows desktop, Chrome and the Discord desktop app. It does not claim operation through a locked screen or guaranteed unattended reliability.
+The historical workflow references Chrome and the Discord desktop app. The proposed API-read adaptation removes Chrome Calendar reading; Discord GUI steps still require an unlocked interactive Windows desktop. Calendar-only access was verified separately on 2026-12-03; the combined adaptation still needs implementation and testing. It does not claim operation through a locked screen or guaranteed unattended reliability.
 
 ## What a tester must demonstrate
 

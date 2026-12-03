@@ -24,6 +24,14 @@
       "claim": "Formal settings stayed unchanged during owner export",
       "level": "owner report with cron-runtime difference noted",
       "source_inventory_independently_rechecked": false
+    },
+    {
+      "claim": "Owner/club can read the intended Calendar and next-seven-day events without a browser",
+      "level": "live read-only check; execution code and tool result reviewed",
+      "live_verified": true,
+      "date": "2026-12-03",
+      "record": "calendar-api-check-2026-12-03.json",
+      "combined_attendance_flow_verified": false
     }
   ],
   "not_claimed": [
@@ -31,6 +39,6 @@
     "question bank",
     "measured time savings",
     "current unattended reliability",
-    "live tests performed in this draft"
+    "a live end-to-end task or attendance test performed in this draft"
   ]
 }

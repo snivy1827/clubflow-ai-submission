@@ -7,6 +7,14 @@
 - Selected owner attendance workflow, helper, test-reference and historical-report text.
 - Static integrity and syntax/format checks listed in `package-validation.json`.
 
+## New read-only Calendar check — 2026-12-03
+
+An authenticated session in the work laptop's owner profile used its existing club account to call Google Calendar API. The tool result reported HTTP 200 for calendarList.list (three calendars, one complete page) and events.list (three events, one complete page) for the intended non-primary club calendar. The seven-day query used Asia/Taipei. Two results were classes; one was a room booking and must be excluded by class selection.
+
+The reviewed execution code refreshed credentials only in memory, blocked application file writes and subprocess launches during the Google calls, disabled bytecode/discovery-cache writes, and compared token content, size and mtime before and after. The token file was unchanged. Normal Hermes session/tool records were still retained. No browser, Discord action, configuration edit or schedule run was performed by the check.
+
+Only sanitized facts are included in [the read-check record](calendar-api-check-2026-12-03.json); private calendar names/IDs, member names, event titles and credentials are omitted. This is read capability evidence, not an implemented or verified API-to-attendance workflow.
+
 ## Reported historical evidence
 
 The owner materials describe two scheduler-driven tests on 2026-11-29, covering attendance creation, public readback and cancellation. They identify supporting images retained on the owner machine. Those original images are not in this package and were not independently visually re-inspected during this preparation.

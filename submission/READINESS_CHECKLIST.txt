@@ -1,4 +1,4 @@
-Submission readiness — 2026-11-30
+Submission readiness — updated 2026-12-03
 Status: reviewable materials draft; not a completed entry.
 
 Published deliverables and current coverage
@@ -17,6 +17,9 @@ Eligibility and final review
 [PENDING] Verify original-versus-event-period changes and authorship with source history or confirmed records.
 [PENDING] Choose project licensing and preserve the correct third-party attribution.
 [PENDING] Review all source/configuration copies and presentation media before publication.
+
+[VERIFIED READ ONLY, 2026-12-03] Owner/club Calendar API: intended shared calendar, next-seven-day query, complete pagination, HTTP 200; no browser, Discord action or production-setting change.
+[PENDING] Implement the API-read adaptation only in a separate test profile; validate duplicate checks, timing, Discord fields and result together before claiming an end-to-end simplified workflow.
 
 Validation already performed by the materials preparation
 Source, archive, manifest and static-format checks are recorded in evidence/package-validation.json after packaging.

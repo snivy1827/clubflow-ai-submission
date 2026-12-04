@@ -3,7 +3,7 @@
 ## 準備
 
 - 可讀取社課活動的 Google Calendar 帳號，以及明確的日曆 ID。
-- 已安裝 Hermes 與可用的電腦操作工具。
+- 若要由代理操作，需已安裝 Hermes 與可用的電腦操作工具；也可由管理員手動接續 Discord 步驟。
 - 已部署簽到模組的 Discord bot、公告頻道及目標身分組。
 - 可操作且未鎖定的 Windows 桌面，供 Discord 表單操作。
 
@@ -22,13 +22,19 @@
 
 ## 2. 讀取候選
 
-在已有 Google 授權的執行環境，執行：
+自行安裝者先依 [本機 Google 授權](LOCAL_CALENDAR.md) 登入一次，之後執行：
+
+```powershell
+.\.venv\Scripts\python.exe -B hermes/calendar_api/local_auth.py read --config private/calendar-config.json
+```
+
+這個讀取步驟不開瀏覽器，不讀取 Hermes 原有憑證。若執行環境已有安全提供的短效 token，也可沿用原本入口：
 
 ```powershell
 .\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --mode live --config private/calendar-config.json
 ```
 
-執行端需預先安全提供 `CLUBFLOW_CALENDAR_ACCESS_TOKEN`。完整 JSON 含本次活動與識別資料，應留在自己的受控環境。
+使用 `reader.py --mode live` 時，執行端需預先安全提供 `CLUBFLOW_CALENDAR_ACCESS_TOKEN`。完整 JSON 含本次活動與識別資料，應留在自己的受控環境。
 
 將結果交給 Hermes，依 `plans[].decision` 判斷下一步：
 
@@ -65,7 +71,7 @@
 
 ## 4. 讓 Hermes 執行
 
-將 [clubflow-attendance](../hermes/skills/clubflow-attendance/SKILL.md) 所在資料夾複製到自己的 Hermes profile 的 `skills/` 目錄。讓 Hermes 載入該技能，並提供本機 repo、Python、私人設定檔的絕對路徑及本次 Discord 目標。
+先依 [Hermes 官方安裝說明](https://github.com/NousResearch/hermes-agent) 安裝與確認可用的電腦操作工具，再將 [clubflow-attendance](../hermes/skills/clubflow-attendance/SKILL.md) 所在資料夾複製到自己選定 profile 的 `skills/` 目錄。不同 Hermes 版本的 profile 位置可能不同；使用執行端顯示的實際路徑，不覆寫別的 profile。讓 Hermes 載入該技能，提供本機 repo、Python、私人設定檔的絕對路徑、授權方式及本次 Discord 目標。本機授權模式只需提供 token 檔路徑，不提供內容。
 
 給 Hermes 明確的日曆、頻道、身分組及發文範圍，例如：
 

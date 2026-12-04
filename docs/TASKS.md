@@ -34,6 +34,15 @@
 
 ## 檢查設定
 
+開啟真實模型分析：
+
+1. 登入 [Groq Console](https://console.groq.com/keys) 建立自己的 API key，放在 `private/.env` 的 `GROQ_API_KEY`，不要貼到 Discord。
+2. 將同檔案的 `TASK_DETECT_AI_ENABLED` 改為 `true`，`TASK_DETECT_GROQ_MODEL` 填入帳戶可用的模型 ID。範例預設為 `openai/gpt-oss-20b`；可用性以 [官方模型清單](https://console.groq.com/docs/models) 與自己的帳戶為準。
+3. 重新啟動自己安裝的 bot，執行 `/taskdetect status`。在測試聊天送出交辦內容後，以 `/taskdetect analyze` 指定訊息，核對管理頻道的候選。
+4. `/taskdetect history` 可查看是否送 AI、結果與管線紀錄；啟用設定本身不等於每次模型呼叫成功。分析失敗或採規則備援時，檢查金鑰、額度和模型。
+
+指定頻道的相關聊天會傳給 Groq。先使用合成內容；API 使用與費用依提供者與自己的帳戶方案，不假設永久免費。參考 [Groq API 起步指南](https://console.groq.com/docs/quickstart)。
+
 使用 `/taskdetect status` 查看分析頻道及 AI 啟用狀態。若要使用模型分析，執行環境需設定 `TASK_DETECT_AI_ENABLED=true` 與 `GROQ_API_KEY`；模型名稱由 `TASK_DETECT_GROQ_MODEL` 指定。
 
 模型無法使用時，系統會依本機規則處理。候選仍需由管理員核對，避免將尚未定案的討論建立成正式任務。

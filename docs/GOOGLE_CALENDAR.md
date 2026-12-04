@@ -1,5 +1,7 @@
 # 使用自己的 Google Calendar
 
+本頁介紹提供者自行代管的多人網頁授權。個人安裝、自己的 Hermes 或不想架網站時，請改用 [本機 Google 授權](LOCAL_CALENDAR.md)。本頁不是已上線的公共入口。
+
 ## 試玩者
 
 加入提供者的試玩伺服器，在 `#clubflow-chat` 執行 `/try connect_calendar`，開啟僅自己可見的連結。

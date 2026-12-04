@@ -1,6 +1,6 @@
 # Hermes 與 Calendar 使用入口
 
-`calendar_api/` 提供只使用 Python 標準函式庫的 Calendar 讀取器，可先獨立執行合成示範，再接入已有 Google 授權的執行環境。
+`calendar_api/` 提供只使用 Python 標準函式庫的核心 Calendar 讀取器，以及使用 Google Auth 套件的本機授權工具。可先獨立執行合成示範，再依 [本機授權指南](../docs/LOCAL_CALENDAR.md) 使用自己的 Google 日曆，或接入已有授權的執行環境。
 
 1. 按 [Calendar API 指南](calendar_api/README.md) 設定日曆、身分組與地點規則。
 2. 取得完整候選 JSON，讓 Hermes 依 `decision` 判斷下一步。

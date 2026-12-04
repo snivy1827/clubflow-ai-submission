@@ -1,29 +1,57 @@
 # ClubFlow AI
 
-把社團聊天整理成可確認的任務，將社課日曆轉成 Discord 簽到公告。
+[English introduction and setup](README.en.md)
 
-ClubFlow AI 結合 Discord bot、Google Calendar API 與 Hermes，讓幹部在既有的社團工作流程中管理任務和社課回覆。
+**把社團聊天變成可追蹤的任務，將社課日曆轉成 Discord 簽到。**
 
-## 可以做什麼
+幹部常在 Discord 討論工作，但交辦、負責人和期限容易散落在聊天中；社課排在 Google Calendar，還得另外整理公告、確認出席。ClubFlow AI 將這兩段工作接回同一個社團工作空間，保留幹部確認與成員回覆的步驟。
 
-| 功能 | 使用方式 |
+## AI 任務：從討論到完成
+
+```text
+社團聊天 → 語意分析 → 候選任務 → 幹部確認／修正
+                                     ↓
+                           Discord 任務論壇
+                                     ↓
+                           確認收到 → 提交完成 → 驗收
+```
+
+模型透過 Groq 分析討論中的工作內容、可能負責人與期限，先產生候選。幹部核對後才建立任務；成員在任務貼文確認收到、提交成果，最後由建立者驗收。也可手動建立任務或多步驟流程。
+
+AI 需自行啟用並提供模型金鑰；關閉或呼叫失敗時可使用規則整理。候選與人工確認流程仍保留，不能把規則模式視為模型成功回應。
+
+## 日曆簽到：讀取、查重、建立、回覆
+
+```text
+Google Calendar API（唯讀） → 未來七天社課候選
+                                       ↓
+                           班別、地點、開放與截止規則
+                                       ↓
+                           Discord 查重 → 建立簽到
+                                       ↓
+                               成員回覆 → 公告更新
+```
+
+日曆讀取器處理班別與地點對應、跨日時間、分頁及重複資料；課前五個日曆日開放，課前一日台灣時間 20:00 截止。衝突、改期或缺漏資料交人工確認。
+
+可由操作人依候選建立簽到，或把附帶的 skill 裝入自己的 Hermes，讓代理在 Discord 桌面 App 查重、填表並讀回公告。Hermes 為第三方可選元件，基本任務與簽到不必安裝 Hermes。首次 Google 同意授權需要瀏覽器，之後有效授權的 API 讀取不需開日曆視窗。
+
+## 從哪裡開始
+
+| 你想做什麼 | 入口 |
 |---|---|
-| AI 任務整理 | 從指定聊天頻道整理候選，由管理員確認內容、負責人與期限 |
-| 任務追蹤 | 建立一般任務或多步驟流程，在任務論壇管理進度 |
-| 社課候選整理 | 以 Calendar API 讀取未來七天，套用身分組、地點及發文窗口規則 |
-| Discord 簽到 | 查重後建立公告，讓成員回覆；核對公開公告與簽到編號 |
+| 看完整操作順序 | [展示操作指南](docs/DEMO.md) |
+| 先在本機看效果，不提供帳號或金鑰 | 下方「本機示範」 |
+| 在自己的 Discord 啟動 bot | [從零安裝指南](docs/INSTALL.md) |
+| 開啟真實 AI 任務分析 | [任務操作與模型設定](docs/TASKS.md) |
+| 不架網站，讀取自己的 Google 日曆 | [本機 Google 授權](docs/LOCAL_CALENDAR.md) |
+| 使用 Hermes 社課簽到 skill | [社課簽到指南](docs/ATTENDANCE.md) |
 
-## 評審／訪客試玩
+本 repo 提供自行安裝的程式，不包含持續在線的公開試玩服務。想邀請一般成員體驗，可在自己的專用伺服器啟用受限的 [訪客試玩指令](docs/TRY_DEMO.md)；成員不需管理員權限。自行安裝者才需要建立 bot，並有將 bot 加入及初始化伺服器的權限。
 
-使用作品提供者的專用試玩伺服器時，只需 Discord 帳號與邀請連結，不需管理員權限或安裝。在 `#clubflow-chat` 使用 `/try help`，可建立自己的試玩任務與簽到。
+## 本機示範
 
-提供者開通 Google OAuth 後，可用 `/try connect_calendar` 在網頁授權自己的 Google、選日曆與活動，再用 `/try sign source:google` 建立本人簽到。詳見 [Google Calendar 授權與使用](docs/GOOGLE_CALENDAR.md)。
-
-操作方式與提供者的開放步驟見 [試玩指南](docs/TRY_DEMO.md)。以下安裝步驟供自行部署使用。
-
-## 快速開始
-
-需要 Python 3.12 與 Git。開啟 Windows PowerShell：
+需要 Git 與 Python 3.12，以下為 Windows PowerShell。repo 可存取後執行；私人 repo 須先取得存取權。
 
 ```powershell
 git clone https://github.com/snivy1827/clubflow-ai-submission.git
@@ -34,77 +62,52 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
 ```
 
-前兩個示範不需要帳號或金鑰：`offline-check` 使用空白資料庫與合成 Discord 對象，檢查模組、權限和簽到狀態；日曆指令則輸出社課候選。這些本機示範不會登入 Discord、發送訊息或呼叫模型。
+`offline-check` 應輸出 `ok: true`、`cases_passed: 14`；日曆範例應輸出 `mode: fixture`、`ok: true`、`pagination_complete: true`，包含待查重的社課候選。固定日期只用來重現範例。這兩個示範不登入 Discord、呼叫 Google 或使用模型。
 
-## 啟動 Discord bot
+macOS／Linux 將 Python 路徑換為 `.venv/bin/python`。Hermes 桌面操作需另有相容的電腦操作環境；本專案的桌面簽到指南以 Windows 為例。
 
-1. 建立專用 Discord application 和測試伺服器，在 Developer Portal 啟用 Members 與 Message Content Intent。
-2. 將 `bot-source/.env.example` 複製到 `private/.env`，填入 bot token、Application ID 與伺服器 ID。
-3. 執行 `invite`，開啟輸出的網址將 bot 加入測試伺服器。
-4. 執行 `setup` 建立測試頻道與角色，再執行 `run`。
+## 在 Discord 使用
 
-```powershell
-.\.venv\Scripts\python.exe -B bot-source/bot.py doctor
-.\.venv\Scripts\python.exe -B bot-source/bot.py invite
-.\.venv\Scripts\python.exe -B bot-source/bot.py setup
-.\.venv\Scripts\python.exe -B bot-source/bot.py run
-```
+依 [安裝指南](docs/INSTALL.md) 準備自己的 bot 與私人設定，完成 `doctor` → `invite` → `setup` → `run`。設定與 SQLite 資料留在 `private/`，不隨 repo 分享。
 
-看到 `ClubFlow ready` 後，在 Discord 使用 `/clubflow_status`。管理員可用 `/task create`、`/task workflow`、`/sign create`；一般測試成員可用 `/clubflow_join` 加入簽到對象。
+| 操作 | 指令／按鈕 |
+|---|---|
+| 檢查啟動狀態 | `/clubflow_status` |
+| 分析指定聊天、查看候選 | `/taskdetect analyze`、`/taskdetect inbox` |
+| 手動建立任務 | `/task create`、`/task workflow` |
+| 處理任務 | 確認收到 → 提交完成 → 驗收完成 |
+| 建立簽到、讓成員回覆 | `/sign create`、公告下的回覆按鈕 |
+| 自願加入測試對象 | `/clubflow_join` |
 
-完整設定、初始化資源與跨帳號操作步驟見 [從零安裝指南](docs/INSTALL.md)。
+任務分析及管理指令由有權限的幹部使用；一般成員處理自己的任務與簽到。程式需持續執行才能接收互動及處理提醒。停止程式不會刪除 Discord 公告；下次啟動重用本機資料庫。
 
-## 使用自己的日曆
+## 技術與貢獻
 
-在試玩伺服器使用自己的 Google 帳戶，請依 [網頁授權步驟](docs/GOOGLE_CALENDAR.md) 操作。以下供自行部署 Hermes 社課規則使用：
+| 部分 | 內容 |
+|---|---|
+| 應用程式 | Python、discord.py、SQLite |
+| AI | Groq 提供模型推論；應用負責前置篩選、脈絡整理、候選與人工確認 |
+| 日曆 | Google Calendar API 唯讀讀取、本機授權及社課規則 |
+| 可選代理 | Hermes Agent 與附帶的社課簽到 skill |
 
-1. 準備具有活動讀取權限的 Google 帳號與明確的日曆 ID。
-2. 複製 `hermes/calendar_api/config.example.json` 至自己的 `private/calendar-config.json`。
-3. 設定日曆 ID、身分組及地點規則。
-4. 由既有授權流程安全提供短效 access token，再執行 live 模式。
+本專案由既有社團 bot 延伸，整合任務與簽到模組、Calendar API 讀取、社團規則、獨立安裝入口與操作 skill，並使用 AI 工具協作開發。Hermes 引擎與底層模型由各自提供者開發，詳見 [第三方聲明](THIRD_PARTY_NOTICES.txt)。
 
-完整指令、設定欄位與錯誤處理見 [Calendar API 使用指南](hermes/calendar_api/README.md)。
+## 資料與部署
 
-## 使用 Discord 任務
+啟用 AI 後，指定聊天頻道的相關對話會送往 Groq；簽到公告可能公開目標名稱及活動資訊，提醒也可能私訊成員。請使用參與者同意的內容，先在專用伺服器操作。Google 日曆僅讀取，不會自動修改活動；停課與改期仍須核對既有公告。
 
-先依安裝指南啟動本 repo 的 bot，再到指定測試伺服器操作。
+個人日曆可用 [本機授權工具](docs/LOCAL_CALENDAR.md)，不需公開網域或網站。若自行提供多人網頁授權，才需部署 [Google OAuth 網頁入口](docs/GOOGLE_CALENDAR.md) 與選用的 [HTTPS gateway](web-gateway/README.md)。
 
-管理員可從 `/taskdetect inbox` 檢視聊天整理出的候選，也可使用 `/task create` 建立任務，或用 `/task workflow` 建立多步驟流程。
-
-- [Bot 模組與環境設定](bot-source/README.md)
-- [任務指令與操作步驟](docs/TASKS.md)
-
-## 使用 Hermes 建立簽到
-
-1. 透過 Calendar API 取得社課候選，日曆讀取不需開瀏覽器。
-2. 由 Hermes 在指定 Discord 頻道搜尋同日期、同身分組的公告。
-3. 未重複時操作 `/sign create`，核對頻道、對象、截止與正文後提交。
-4. 讀回公開公告及 bot 的簽到編號。
-
-Discord 操作需要可使用的桌面 App。社課預設課前五天開放、前一天台灣時間 20:00 截止；已截止活動不補發，改期或缺漏資料交由管理員確認。
-
-詳見 [社課簽到使用指南](docs/ATTENDANCE.md)。
-
-## 目錄
+## 專案結構
 
 ```text
-bot-source/           bot 啟動程式、任務／簽到模組與離線整合示範
-hermes/calendar_api/  可獨立執行的日曆讀取器、設定範例與測試
-hermes/skills/        Hermes 社課簽到操作技能
-docs/                 任務及簽到操作指南
-examples/             合成對話與社課情境
-tests/                安裝設定測試
-requirements.txt      Python 套件版本
+bot-source/           bot、任務／簽到模組及本機整合示範
+hermes/calendar_api/  日曆讀取器、本機授權工具、合成資料
+hermes/skills/        可安裝到自己 Hermes profile 的操作技能
+docs/                 安裝與使用指南
+examples/             合成聊天與社課情境
+tests/                bot 設定及流程測試
+web-gateway/          自行提供多人網頁授權時的選用入口
 ```
 
-## 執行日曆測試
-
-```powershell
-.\.venv\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
-```
-
-## 第三方元件
-
-Hermes Agent、Groq、Discord、Google Calendar 及 Python 套件分別提供代理、模型、平台與基礎功能。專案的應用部分為社團規則、任務與簽到流程，以及 API 讀取整合。
-
-Hermes 官方原始碼：[NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)。元件與授權資訊見 [第三方聲明](THIRD_PARTY_NOTICES.txt)。
+目前未提供整體程式的統一開源授權；安裝方式不代表已授權再散布或商業使用。第三方元件適用各自授權。

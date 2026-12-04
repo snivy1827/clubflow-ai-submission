@@ -4,7 +4,9 @@
 
 ## 1. 建立環境
 
-需要 Python 3.10 以上，僅使用標準函式庫。從 repo 根目錄執行：
+核心 `reader.py` 需要 Python 3.10 以上，僅使用標準函式庫。若已依 repo 安裝指南建立 `.venv`，直接沿用，不需再次建立。
+
+僅執行獨立合成讀取器時，可從 repo 根目錄建立環境：
 
 ```powershell
 python -m venv --without-pip .venv
@@ -48,6 +50,14 @@ python -m venv --without-pip .venv
 日曆時區需為 `Asia/Taipei`，帳號需能讀取該日曆的活動內容。`private/` 已在 `.gitignore` 中排除，實際設定與憑證留在自己的環境。
 
 ## 4. 連接真實日曆
+
+從零安裝請先用 [本機授權工具](../../docs/LOCAL_CALENDAR.md)。它使用 `requirements.txt` 內的 Google Auth 套件，首次登入後可透過下列指令讀取，不必手動複製 token 或架網站：
+
+```powershell
+.\.venv\Scripts\python.exe -B hermes/calendar_api/local_auth.py read --config private/calendar-config.json
+```
+
+下列方式適用於**已經有授權管理的執行環境**：
 
 使用自己的既有 Google OAuth 授權流程，將短效 access token 安全注入執行程序的 `CLUBFLOW_CALENDAR_ACCESS_TOKEN` 環境變數。不要將 token 寫入追蹤檔、命令範例或聊天。
 
@@ -93,7 +103,9 @@ python -m venv --without-pip .venv
 ## 執行測試
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_*.py' -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s hermes/calendar_api -p 'test_reader.py' -v
 ```
+
+若已安裝 repo 的 `requirements.txt`，可將 `test_reader.py` 換成 `test_*.py`，一併執行本機授權工具的合成測試。真人首次 Google 登入需由安裝者以自己的用戶端完成。
 
 API 參考：[CalendarList.list](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list)、[Events.list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)。

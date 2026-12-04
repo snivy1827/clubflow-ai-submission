@@ -4,6 +4,8 @@
 
 使用 Python 3.12 與 Git。以下為 Windows PowerShell 指令，從想放置專案的資料夾開始：
 
+私人 repo 需先取得存取權並登入有權限的 GitHub 帳號；沒有權限時 `clone` 會失敗。安裝包不包含作者的金鑰或 Google 授權，連接外部服務時使用自己的帳號。
+
 ```powershell
 git clone https://github.com/snivy1827/clubflow-ai-submission.git
 cd clubflow-ai-submission
@@ -20,8 +22,9 @@ macOS／Linux 可將 `.\.venv\Scripts\python.exe` 換為 `.venv/bin/python`；�
 
 1. 登入 [Discord Developer Portal](https://discord.com/developers/applications)，建立自己的測試 application。
 2. 記下 Application ID，在 Bot 頁面取得 bot token。
-3. 啟用 **Server Members Intent** 與 **Message Content Intent**。
-4. 在 Discord 建立空白測試伺服器，從伺服器連結或 Developer Mode 的複製 ID 功能取得 GUILD_ID。
+3. 在 Bot → Privileged Gateway Intents 啟用 **Server Members Intent（伺服器成員意圖）** 與 **Message Content Intent（訊息內容意圖）**，按儲存。介面語系可能仍顯示英文。
+4. 在 Discord 建立自己的空白測試伺服器，從伺服器連結或「使用者設定 → 進階 → 開發者模式」開啟後，右鍵伺服器「複製伺服器 ID」取得 GUILD_ID。
+5. 本專案使用論壇頻道。先在這個測試伺服器的「伺服器設定 → 啟用社群」完成引導，確認建立頻道時能選「論壇」。社群設定只用於準備安裝的伺服器。參考 [Discord 論壇說明](https://support.discord.com/hc/en-us/articles/6208479917079-Forum-Channels-FAQ)。
 
 使用自己的專用 bot；不需要一般使用者帳號的 token，也不需將 bot 邀請到正式社團。
 
@@ -112,7 +115,7 @@ Calendar 合成示範不需憑證：
 .\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
 ```
 
-連接自己的日曆見 [Calendar API 指南](../hermes/calendar_api/README.md)，讓 Hermes 執行簽到見 [簽到指南](ATTENDANCE.md)。
+連接自己的日曆先用 [本機 Google 授權](LOCAL_CALENDAR.md)，不需要架網站；API 規則見 [Calendar API 指南](../hermes/calendar_api/README.md)。讓 Hermes 執行簽到見 [簽到指南](ATTENDANCE.md)。
 
 ## 常見問題
 
@@ -121,7 +124,8 @@ Calendar 合成示範不需憑證：
 | `doctor` 指出缺少設定 | 檢查 `private/.env`，不要直接使用範例中的 0 或空白 token |
 | Application ID 不符 | 確認 token 與 Application ID 來自同一個專用 application |
 | 登入時要求 privileged intents | 在 Bot 頁面啟用 Members 與 Message Content 兩項 intent |
-| Discord 權限不足 | 重新檢查 `invite` 產生的 scope／權限，以及 bot 角色位置 |
+| Discord 權限不足 | 檢查 `invite` 產生的 scope／權限，以及 bot 角色位置；bot 角色須高於它要管理的測試學員角色 |
+| 無法建立任務論壇 | 在自己的測試伺服器啟用社群，確認論壇功能與 bot 管理頻道權限 |
 | 斜線指令未出現 | 確認 bot 在線、伺服器與 GUILD_ID 一致、邀請含 applications.commands |
 | 一般成員看不到候選通知 | 候選通知在管理員頻道；請由管理員處理 |
 | 切換 application 或伺服器 | 修改私人設定後，對新的組合執行 setup；不沿用舊 manifest |

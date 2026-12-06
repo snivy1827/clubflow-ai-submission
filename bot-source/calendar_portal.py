@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 import secrets
 import time
+import sys
 from urllib.parse import urlsplit
 
 from aiohttp import web
@@ -64,6 +65,7 @@ def reader_module():
     path = Path(__file__).resolve().parents[1] / 'hermes/calendar_api/reader.py'
     spec = importlib.util.spec_from_file_location('portal_calendar_reader', path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 

@@ -53,11 +53,11 @@
 
 1. 確認伺服器與公告頻道，搜尋同日期、同身分組；已存在就略過。
 2. 使用 `/sign create`，選擇 `channel`，填入 `deadline`，並至少指定一個 `target_role` 或 `target_user`。
-3. 依需要選擇 `record_points` 與 `mention_targets`。
+3. 依需要選擇 `record_points`、`point_delta` 與 `mention_targets`。點數是社團對未按時回覆者的管理記點；按時回覆「會到」或「請假」都算已回覆。
 4. 在表單填入標題，以及活動日期、時間、地點。
 5. 核對所有欄位後提交一次，讀回公開公告、截止時間與 bot 回覆的簽到編號。
 
-社課發文窗口為課前五個日曆日起，截止為課前一日台灣時間 20:00。以程式輸出的 `opening`、`deadline` 為準。
+預設社課發文窗口為課前五個日曆日 00:00 起，截止為課前一日台灣時間 20:00；可在 Calendar 設定檔的 `rules` 調整。以程式輸出的 `rules`、`opening`、`deadline` 為準，詳見 [社團記點與客製化](CUSTOMIZATION.md)。
 
 內文格式：
 

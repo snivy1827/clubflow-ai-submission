@@ -34,6 +34,8 @@
 
 ## 檢查設定
 
+驗收與退回權限可分別為一般任務設定 `TASK_REVIEW_POLICY`、流程任務設定 `WORKFLOW_REVIEW_POLICY`。可選建立者、建立者或管理員、建立者或指定身分組；完整範例及套用方式見 [客製化指南](CUSTOMIZATION.md)。預設一般任務允許建立者或具有「管理伺服器」權限者，流程任務限建立者。
+
 開啟真實模型分析：
 
 1. 登入 [Groq Console](https://console.groq.com/keys) 建立自己的 API key，放在 `private/.env` 的 `GROQ_API_KEY`，不要貼到 Discord。

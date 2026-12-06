@@ -15,7 +15,7 @@
 
 你不需建立 Google Cloud 專案、取得 API key、安裝 bot 或有 Discord 管理員權限。也可不授權 Google，直接使用合成活動示範。
 
-活動變更或取消時，bot 會要求重新確認。試玩簽到的截止時間是活動開始時間；正式社課的提前五天開放、前一天 20:00 截止規則仍由獨立的 [Hermes 日曆模組](../hermes/calendar_api/README.md) 處理。
+活動變更或取消時，bot 會要求重新確認。網頁選取活動的試玩簽到以活動開始時間為截止；社課的預設提前五天開放、前一天 20:00 截止，由獨立的 [Hermes 日曆模組](../hermes/calendar_api/README.md) 處理，可依 [客製化指南](CUSTOMIZATION.md) 調整該模組設定。
 
 ## 資料與權限
 

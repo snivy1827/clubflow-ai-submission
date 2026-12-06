@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import time
+import sys
 
 import aiosqlite
 import discord
@@ -19,7 +20,7 @@ def calendar_candidate():
     root=Path(__file__).resolve().parent.parent/'hermes/calendar_api'
     def module(name,path):
         spec=importlib.util.spec_from_file_location(name,path)
-        value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value)
+        value=importlib.util.module_from_spec(spec);sys.modules[name]=value;spec.loader.exec_module(value)
         return value
     reader=module('reviewer_calendar_reader',root/'reader.py')
     fixture=module('reviewer_calendar_fixture',root/'fixture_server.py')

@@ -12,15 +12,17 @@ The application keeps work in the club's existing Discord space while giving off
 
 Relevant messages from a configured channel are analyzed by a model served through Groq. The application proposes a task title, possible owner, deadline, and work description. An officer reviews or edits the proposal before creating a task in the forum.
 
-The owner accepts the task and submits completed work; its creator approves it or requests changes. Manual tasks and multi-step workflows remain available. Disabled or failed model calls can use rules, with human review retained.
+The owner accepts the task and submits completed work; authorized reviewers approve it or request changes. Ordinary tasks and workflow steps have separate configurable review policies: creator, creator or administrator, or creator or designated roles. Manual tasks and multi-step workflows remain available. Disabled or failed model calls can use rules, with human review retained.
 
 ## Calendar attendance workflow
 
-A read-only Google Calendar API reader retrieves the next seven days, maps class groups and location names, and calculates posting windows. Class posting opens five calendar days before the event; replies close at 20:00 Taipei time the day before.
+A read-only Google Calendar API reader retrieves the next seven days by default, maps class groups and location names, and calculates posting windows. Default class posting opens five calendar days before the event; replies close at 20:00 Taipei time the day before. The query range, opening date/time, and deadline date/time are configuration values. Invocation frequency belongs to the installer's execution environment.
 
 An operator or the optional Hermes attendance skill searches Discord for the same date and group before creating a post. After posting, the announcement, deadline, audience, and attendance ID are read back. Members respond using buttons and can change their response without creating an additional person in the list.
 
 The API reader prepares candidates. It does not search Discord or post announcements by itself. Conflicts, missing information, and rescheduled classes require review. Existing Discord announcements also need review when a calendar event is cancelled or changed.
+
+Optional club management points record missed reply deadlines. Each announcement can disable points or choose an amount; a timely attending or absent reply both count as a response. Trial commands keep points disabled. These are response records, not proof of physical attendance. See [customization](CUSTOMIZATION.md) for installation settings.
 
 ![Task and attendance workflows](../assets/workflows.png)
 

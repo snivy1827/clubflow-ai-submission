@@ -15,11 +15,33 @@ Club officers discuss work in Discord, but owners, deadlines, and progress get b
 | Workflow | Experience |
 |---|---|
 | AI task proposals | A model served by Groq analyzes relevant chat context and proposes a task, owner, and deadline. An officer reviews or edits it before creating the task. |
-| Task delivery | The owner accepts and submits work in a forum post; the creator approves it or requests changes. Manual tasks and multi-step workflows are also available. |
-| Calendar rules | A read-only Google Calendar API reader retrieves the next seven days, maps class groups and locations, and calculates opening and reply deadlines. |
+| Task delivery | The owner accepts and submits work in a forum post; authorized reviewers approve it or request changes. Review permissions are configurable for ordinary tasks and workflows separately. |
+| Calendar rules | A read-only Google Calendar API reader retrieves the next seven days by default, maps class groups and locations, and calculates configurable opening and reply deadlines. |
 | Attendance | An operator or an optional Hermes skill searches Discord for an existing post, creates attendance when appropriate, and verifies the published post. Members respond using buttons. |
 
 AI is used for language analysis. Calendar filtering and date calculations use code. The reader does not post to Discord or search Discord by itself. The included Hermes skill supplies an optional agent workflow through the Discord desktop UI.
+
+## Club management points and customization
+
+Points are club management records for missing a reply deadline. For each `/sign create` announcement, `record_points` controls whether points are recorded and `point_delta` sets the amount. A timely “attending” or “absent” response both count as a reply. These buttons collect attendance intentions; actual presence requires a separate check. Trial commands keep points disabled.
+
+Calendar JSON settings accept a `rules` object:
+
+```json
+"rules": {
+  "query_days": 7,
+  "posting_days_before": 5,
+  "posting_time": "00:00",
+  "deadline_days_before": 1,
+  "deadline_time": "20:00"
+}
+```
+
+Times use `Asia/Taipei` and `HH:MM`. Opening is inclusive; the deadline is exclusive. The reader returns the effective rules and calculated dates. [An alternative configuration](hermes/calendar_api/config.custom.example.json) reads 14 days, opens three calendar days before class at 09:30, and closes on the class date at 12:00. Each invocation performs one read; execution frequency belongs to your own scheduler. This repository does not enable a schedule.
+
+In your private `.env`, set `TASK_REVIEW_POLICY` and `WORKFLOW_REVIEW_POLICY` independently. Choices are `creator`, `creator_or_admin` (Discord Manage Server permission), or `creator_or_role`. The last option requires comma-separated IDs in `TASK_REVIEW_ROLE_IDS` or `WORKFLOW_REVIEW_ROLE_IDS`. The creator remains eligible in all three modes; admin permission alone does not grant review in role mode. Defaults are `creator_or_admin` for ordinary tasks and `creator` for workflows. Approval and return-for-changes use the same rule. Restart your installation after changing these settings; they also apply to its existing actionable tasks.
+
+See the [customization guide](docs/CUSTOMIZATION.md) for validation limits, point settings, and a reproducible example. The web OAuth visitor flow separately uses the selected event's start as its deadline; the club Calendar rules apply to the reader and its optional Hermes workflow.
 
 ## Run a local demo without accounts or keys
 

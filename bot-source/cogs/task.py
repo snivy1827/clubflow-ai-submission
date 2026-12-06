@@ -11,6 +11,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 from cogs.dm_audit import report_incoming_dm, send_audited_dm
+from review_policy import can_review, policy_for, review_description
 
 DB_PATH = os.getenv("DB_PATH", "data/bot.db")
 TW_TZ = timezone(timedelta(hours=8))
@@ -753,7 +754,7 @@ class Task(commands.Cog):
             else "工作完成後按「提交完成」回報即可。"
         )
         if status == STATUS_PENDING_REVIEW:
-            finish_instruction = "已提交成果，等待下任務者驗收。"
+            finish_instruction = f"已提交成果，等待{review_description(policy_for(self.bot))}驗收。"
         elif status == STATUS_COMPLETED:
             finish_instruction = "任務已驗收完成。"
         elif status == STATUS_CANCELLED:
@@ -1582,8 +1583,9 @@ class Task(commands.Cog):
         task = await self._task_by_thread(interaction.channel.id)
         if not task:
             return await interaction.response.send_message("找不到任務資料。", ephemeral=True)
-        if interaction.user.id != task["creator_id"] and not self._is_admin(interaction):
-            return await interaction.response.send_message("只有下任務的人或管理員可以驗收。", ephemeral=True)
+        policy = policy_for(self.bot)
+        if not can_review(policy, interaction.user, task["creator_id"]):
+            return await interaction.response.send_message(f"依目前驗收規則，只有{review_description(policy)}可以驗收。", ephemeral=True)
         if task["status"] != STATUS_PENDING_REVIEW:
             return await interaction.response.send_message("這項任務目前不是待驗收狀態。", ephemeral=True)
 
@@ -1622,8 +1624,9 @@ class Task(commands.Cog):
         task = await self._task_by_thread(thread_id)
         if not task:
             return await interaction.response.send_message("找不到任務資料。", ephemeral=True)
-        if interaction.user.id != task["creator_id"] and not self._is_admin(interaction):
-            return await interaction.response.send_message("只有下任務的人或管理員可以退回。", ephemeral=True)
+        policy = policy_for(self.bot)
+        if not can_review(policy, interaction.user, task["creator_id"]):
+            return await interaction.response.send_message(f"依目前驗收規則，只有{review_description(policy)}可以退回。", ephemeral=True)
         if task["status"] != STATUS_PENDING_REVIEW:
             return await interaction.response.send_message("這項任務目前不是待驗收狀態。", ephemeral=True)
 

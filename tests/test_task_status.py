@@ -46,7 +46,7 @@ class TaskStatusTests(unittest.IsolatedAsyncioTestCase):
         await self.cog._edit_starter_view(self.current,None)
         content=self.message.edit.call_args.kwargs['content']
         self.assertIn('**目前狀態**：待驗收',content)
-        self.assertIn('等待下任務者驗收',content)
+        self.assertIn('等待任務建立者或具有「管理伺服器」權限者驗收',content)
         self.assertNotIn('再按「提交完成」',content)
 
 

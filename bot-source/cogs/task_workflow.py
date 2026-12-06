@@ -4,6 +4,7 @@ from datetime import datetime,timedelta,timezone
 import aiosqlite, discord
 from discord.ext import commands,tasks
 from cogs.dm_audit import send_audited_dm
+from review_policy import can_review, policy_for, review_description
 DB_PATH=os.getenv('DB_PATH','data/bot.db'); TW=timezone(timedelta(hours=8))
 WORKFLOW_VERSION='2026-10-01-v38-public-overdue-record'
 
@@ -1097,7 +1098,7 @@ class TaskWorkflow(commands.Cog):
   if not int(s.get('accepted_ts') or 0):return await i.response.send_message('請先確認收到此 Step。',ephemeral=True)
   if s['status'] not in ('in_progress','rejected'):return await i.response.send_message('此 Step 目前無法提交。',ephemeral=True)
   async with aiosqlite.connect(DB_PATH) as d:await d.execute("UPDATE club_task_steps SET status='pending_review',submitted_ts=?,updated_ts=? WHERE step_id=?",(now(),now(),s['step_id']));await d.commit()
-  await i.response.send_message('📤 已提交，等待建立任務者驗收。',ephemeral=True);await i.message.edit(view=None)
+  await i.response.send_message(f'📤 已提交，等待{review_description(policy_for(self.bot,workflow=True))}驗收。',ephemeral=True);await i.message.edit(view=None)
   card=await self.public(t,f"📤 **Step {s['step_order']} 已提交驗收**\n<@{t['creator_id']}>，<@{i.user.id}> 已提交 **{s['title']}**。",view=Review(self))
   if card:
    async with aiosqlite.connect(DB_PATH) as d:await d.execute('UPDATE club_task_steps SET card_message_id=? WHERE step_id=?',(card.id,s['step_id']));await d.commit()
@@ -1109,7 +1110,8 @@ class TaskWorkflow(commands.Cog):
    except Exception:pass
    return await i.response.send_message('這個流程任務已結束，所有操作已停用。',ephemeral=True)
   if not t or not s:return await i.response.send_message('找不到這張 Step 驗收卡。',ephemeral=True)
-  if i.user.id!=int(t['creator_id']):return await i.response.send_message('只有建立此流程任務的人可以驗收。',ephemeral=True)
+  policy=policy_for(self.bot,workflow=True)
+  if not can_review(policy,i.user,t['creator_id']):return await i.response.send_message(f'依目前驗收規則，只有{review_description(policy)}可以驗收。',ephemeral=True)
   if s['status']!='pending_review':return await i.response.send_message('此 Step 尚未提交驗收。',ephemeral=True)
   async with aiosqlite.connect(DB_PATH) as d:await d.execute("UPDATE club_task_steps SET status='completed',completed_ts=?,reviewed_by=?,updated_ts=? WHERE step_id=?",(now(),i.user.id,now(),s['step_id']));await d.commit()
   await i.response.send_message('✅ 此 Step 已驗收。',ephemeral=True);await i.message.edit(view=None)
@@ -1124,9 +1126,10 @@ class TaskWorkflow(commands.Cog):
   if t and t.get('status') in ('cancelled','completed'):
    return await i.response.send_message('這個流程任務已結束，所有操作已停用。',ephemeral=True)
   if not t or not s:return await i.response.send_message('找不到這張 Step 驗收卡。',ephemeral=True)
-  if i.user.id!=int(t['creator_id']):return await i.response.send_message('只有建立此流程任務的人可以退回。',ephemeral=True)
+  policy=policy_for(self.bot,workflow=True)
+  if not can_review(policy,i.user,t['creator_id']):return await i.response.send_message(f'依目前驗收規則，只有{review_description(policy)}可以退回。',ephemeral=True)
   if s['status']!='pending_review':return await i.response.send_message('此 Step 尚未提交驗收。',ephemeral=True)
-  async with aiosqlite.connect(DB_PATH) as d:await d.execute("UPDATE club_task_steps SET status='rejected',review_note=?,updated_ts=? WHERE step_id=?",(reason,now(),s['step_id']));await d.commit()
+  async with aiosqlite.connect(DB_PATH) as d:await d.execute("UPDATE club_task_steps SET status='rejected',review_note=?,reviewed_by=?,updated_ts=? WHERE step_id=?",(reason,i.user.id,now(),s['step_id']));await d.commit()
   await i.response.send_message('↩️ 已退回此 Step。',ephemeral=True)
   try:await i.message.edit(view=None)
   except:pass

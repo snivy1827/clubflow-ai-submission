@@ -6,6 +6,7 @@ All API calls are GETs; a caller supplies an access token in memory.
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta, timezone
 import json
 import os
@@ -27,6 +28,35 @@ class CalendarError(Exception):
     def __init__(self, code: str, http_status: int | None = None):
         super().__init__(code)
         self.code, self.http_status = code, http_status
+
+
+@dataclass(frozen=True)
+class CalendarRules:
+    query_days: int = 7
+    posting_days_before: int = 5
+    posting_time: str = '00:00'
+    deadline_days_before: int = 1
+    deadline_time: str = '20:00'
+
+    @classmethod
+    def from_config(cls, config):
+        raw = config.get('rules', {}) if isinstance(config, dict) else None
+        if not isinstance(raw, dict) or set(raw) - set(cls.__dataclass_fields__):
+            raise CalendarError('INVALID_CALENDAR_RULES')
+        value = cls(**raw)
+        for name, lower, upper in [('query_days', 1, 366), ('posting_days_before', 0, 365),
+                                   ('deadline_days_before', 0, 365)]:
+            number = getattr(value, name)
+            if type(number) is not int or not lower <= number <= upper:
+                raise CalendarError('INVALID_CALENDAR_RULES')
+        for name in ('posting_time', 'deadline_time'):
+            text = getattr(value, name)
+            if not isinstance(text, str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', text):
+                raise CalendarError('INVALID_CALENDAR_RULES')
+        if (value.deadline_days_before > value.posting_days_before or
+            (value.deadline_days_before == value.posting_days_before and value.deadline_time <= value.posting_time)):
+            raise CalendarError('INVALID_CALENDAR_RULES')
+        return value
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -122,6 +152,7 @@ def select_calendar(rows: list[dict], calendar_id: str) -> dict:
 
 def plan_events(events: list[dict], now: datetime, config: dict) -> list[dict]:
     """Plans only. A candidate never authorizes or performs attendance creation."""
+    rules = CalendarRules.from_config(config)
     groups = config['groups']
     results, by_id = [], {}
     for event in events:
@@ -175,12 +206,14 @@ def plan_events(events: list[dict], now: datetime, config: dict) -> list[dict]:
                 row['decision'] = 'review_rescheduled_instance'
                 results.append(row)
                 continue
-        if finish <= now or begin >= now + timedelta(days=7):
+        if finish <= now or begin >= now + timedelta(days=rules.query_days):
             row['decision'] = 'skip_outside_query_window'
             results.append(row)
             continue
-        opening = datetime.combine(begin.date() - timedelta(days=5), time.min, TAIPEI)
-        deadline = datetime.combine(begin.date() - timedelta(days=1), time(20), TAIPEI)
+        opening = datetime.combine(begin.date() - timedelta(days=rules.posting_days_before),
+                                   time.fromisoformat(rules.posting_time), TAIPEI)
+        deadline = datetime.combine(begin.date() - timedelta(days=rules.deadline_days_before),
+                                    time.fromisoformat(rules.deadline_time), TAIPEI)
         raw_location = event.get('location', '')
         if not isinstance(raw_location, str):
             row['decision'] = 'review_location'
@@ -216,13 +249,15 @@ def read_plan(api: CalendarAPI, config: dict, now: datetime) -> dict:
     if not isinstance(config, dict) or not isinstance(config.get('groups'), dict) or not config['groups'] or any(
             not isinstance(k, str) or not k or not isinstance(v, dict) for k, v in config['groups'].items()):
         raise CalendarError('INVALID_GROUP_CONFIG')
+    rules = CalendarRules.from_config(config)
     calendars, calendar_pages = api.calendars()
     selected = select_calendar(calendars, config.get('calendar_id'))
-    events, event_pages = api.events(selected['id'], now, now + timedelta(days=7))
+    events, event_pages = api.events(selected['id'], now, now + timedelta(days=rules.query_days))
     plans = plan_events(events, now, config)
     return {'ok': True, 'read_only': True, 'execution_permitted': False,
             'calendar': {'id': selected['id'], 'timeZone': selected['timeZone'], 'accessRole': selected['accessRole']},
-            'query': {'timeMin': now.isoformat(), 'timeMax': (now + timedelta(days=7)).isoformat()},
+            'query': {'timeMin': now.isoformat(), 'timeMax': (now + timedelta(days=rules.query_days)).isoformat()},
+            'rules': {**asdict(rules), 'timezone': 'Asia/Taipei'},
             'calendar_pages': calendar_pages, 'event_pages': event_pages, 'pagination_complete': True,
             'event_count': len({event['id'] for event in events}), 'plans': plans}
 
@@ -231,7 +266,7 @@ def summary(result: dict) -> dict:
     counts: dict[str, int] = {}
     for row in result['plans']:
         counts[row['decision']] = counts.get(row['decision'], 0) + 1
-    return {key: result[key] for key in ('ok', 'read_only', 'execution_permitted', 'query', 'calendar_pages',
+    return {key: result[key] for key in ('ok', 'read_only', 'execution_permitted', 'query', 'rules', 'calendar_pages',
                                        'event_pages', 'pagination_complete', 'event_count')} | {'decisions': counts}
 
 

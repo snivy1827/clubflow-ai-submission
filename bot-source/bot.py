@@ -15,6 +15,7 @@ from discord import app_commands
 from discord.ext import commands
 from dotenv import dotenv_values
 from calendar_portal import CalendarPortal, PortalConfig
+from review_policy import ReviewPolicy, review_description
 
 ROOT = Path(__file__).resolve().parent.parent
 FEATURES = ('cogs.sign', 'cogs.task', 'cogs.task_workflow', 'cogs.task_detect')
@@ -33,6 +34,8 @@ class Settings:
     groq_model: str = 'openai/gpt-oss-20b'
     reviewer_demo: bool = False
     calendar_oauth: PortalConfig = field(default_factory=PortalConfig)
+    task_review: ReviewPolicy = field(default_factory=ReviewPolicy)
+    workflow_review: ReviewPolicy = field(default_factory=lambda: ReviewPolicy('creator'))
 
     @property
     def manifest_path(self):
@@ -65,11 +68,16 @@ def read_settings(path: Path, *, token_required=True) -> Settings:
             data.get('GOOGLE_OAUTH_CLIENT_SECRET') or '', data.get('CLUBFLOW_OAUTH_BASE_URL') or '',
             int(data.get('CLUBFLOW_OAUTH_PORT') or 8765), data.get('CLUBFLOW_OAUTH_GATEWAY_SECRET') or '')
         oauth.validate()
+        task_review = ReviewPolicy.from_values(data.get('TASK_REVIEW_POLICY'),
+            data.get('TASK_REVIEW_ROLE_IDS'), default='creator_or_admin')
+        workflow_review = ReviewPolicy.from_values(data.get('WORKFLOW_REVIEW_POLICY'),
+            data.get('WORKFLOW_REVIEW_ROLE_IDS'), default='creator')
     except ValueError as exc:
         raise ConfigurationError(str(exc)) from None
     return Settings(token, app_id, guild_id, path.resolve().parent, ai, key,
                     data.get('TASK_DETECT_GROQ_MODEL') or 'openai/gpt-oss-20b',
-                    str(data.get('CLUBFLOW_REVIEWER_DEMO') or 'false').lower() in {'1','true','yes'}, oauth)
+                    str(data.get('CLUBFLOW_REVIEWER_DEMO') or 'false').lower() in {'1','true','yes'},
+                    oauth, task_review, workflow_review)
 
 def invite_url(settings: Settings) -> str:
     permissions = discord.Permissions(view_channel=True, send_messages=True,
@@ -191,6 +199,8 @@ class ClubFlowBot(commands.Bot):
             await interaction.response.send_message(
                 'ClubFlow 已啟動。\n任務：/task create、/task workflow\n簽到：/sign create\n'
                 '候選：/taskdetect inbox\nAI 模型分析：'+('已設定' if settings.ai_enabled else '關閉，使用規則整理')+
+                '\n一般任務驗收：'+review_description(settings.task_review)+
+                '\n流程任務驗收：'+review_description(settings.workflow_review)+
                 ('\n評審試玩：在 #clubflow-chat 使用 /try help' if settings.reviewer_demo else ''),ephemeral=True)
         if settings.reviewer_demo:
             from reviewer import register

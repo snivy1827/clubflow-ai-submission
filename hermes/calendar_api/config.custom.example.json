@@ -1,0 +1,16 @@
+{
+  "calendar_id": "synthetic-club-calendar",
+  "rules": {
+    "query_days": 14,
+    "posting_days_before": 3,
+    "posting_time": "09:30",
+    "deadline_days_before": 0,
+    "deadline_time": "12:00"
+  },
+  "groups": {
+    "甲班": {"default_location": "0516"},
+    "乙班": {"default_location": "社辦"}
+  },
+  "multi_group_default_location": "0516",
+  "location_aliases": {"示範教室0516": "0516", "示範教室 0516": "0516"}
+}

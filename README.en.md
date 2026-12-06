@@ -8,7 +8,7 @@
 
 **Turn club conversations into trackable tasks, and calendar classes into Discord attendance posts.**
 
-[Watch the demo without signing in](https://share.descript.com/view/M3TJNbvPrID). English narration and bilingual subtitles cover AI tasks, attendance, club management points, and configurable rules. The video sequences real Discord UI still captures; the Calendar segment uses clearly labeled synthetic API data.
+[Watch the demo without signing in](https://share.descript.com/view/YrPHPQpblj6). English narration and bilingual subtitles cover AI tasks, attendance, club management points, and configurable rules. The video sequences real Discord UI still captures; the Calendar segment uses clearly labeled synthetic API data.
 
 Club officers discuss work in Discord, but owners, deadlines, and progress get buried in messages. Class events live in Google Calendar while attendance is handled separately. ClubFlow connects these workflows and keeps people in control of task creation and attendance posting.
 

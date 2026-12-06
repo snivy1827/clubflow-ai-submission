@@ -8,6 +8,8 @@
 
 **Turn club conversations into trackable tasks, and calendar classes into Discord attendance posts.**
 
+[Watch the demo without signing in](https://share.descript.com/view/M3TJNbvPrID). English narration and bilingual subtitles cover AI tasks, attendance, club management points, and configurable rules. The video sequences real Discord UI still captures; the Calendar segment uses clearly labeled synthetic API data.
+
 Club officers discuss work in Discord, but owners, deadlines, and progress get buried in messages. Class events live in Google Calendar while attendance is handled separately. ClubFlow connects these workflows and keeps people in control of task creation and attendance posting.
 
 ## What it does
@@ -23,7 +25,7 @@ AI is used for language analysis. Calendar filtering and date calculations use c
 
 ## Club management points and customization
 
-Points are club management records for missing a reply deadline. For each `/sign create` announcement, `record_points` controls whether points are recorded and `point_delta` sets the amount. A timely “attending” or “absent” response both count as a reply. These buttons collect attendance intentions; actual presence requires a separate check. Trial commands keep points disabled.
+Points are club management records for missing a reply deadline. For each `/sign create` announcement, `record_points` controls whether points are recorded and `point_delta` sets the amount. Both timely “attending” and “absent” responses count as replies. These buttons collect attendance intentions; actual presence requires a separate check. Trial commands keep points disabled.
 
 Calendar JSON settings accept a `rules` object:
 
@@ -56,7 +58,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -B hermes/calendar_api/reader.py --config hermes/calendar_api/config.example.json --now 2026-12-01T09:00:00+08:00
 ```
 
-For a private repository, your GitHub account must have access before cloning. On macOS/Linux replace the Python executable path with `.venv/bin/python`.
+The public repository can be cloned without a GitHub account. On macOS/Linux replace the Python executable path with `.venv/bin/python`.
 
 The bot check should return `ok: true` and `cases_passed: 14`. The calendar example should return `ok: true`, `mode: fixture`, and `pagination_complete: true`, with a class candidate pending a Discord duplicate check. The fixed date makes the synthetic example reproducible. These demos do not connect to Discord, Google, or a model.
 

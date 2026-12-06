@@ -22,7 +22,7 @@ An operator or the optional Hermes attendance skill searches Discord for the sam
 
 The API reader prepares candidates. It does not search Discord or post announcements by itself. Conflicts, missing information, and rescheduled classes require review. Existing Discord announcements also need review when a calendar event is cancelled or changed.
 
-Optional club management points record missed reply deadlines. Each announcement can disable points or choose an amount; a timely attending or absent reply both count as a response. Trial commands keep points disabled. These are response records, not proof of physical attendance. See [customization](CUSTOMIZATION.md) for installation settings.
+Optional club management points record missed reply deadlines. Each announcement can disable points or choose an amount; both timely attending and absent replies count as responses. Trial commands keep points disabled. These are response records, not proof of physical attendance. See [customization](CUSTOMIZATION.md) for installation settings.
 
 ![Task and attendance workflows](../assets/workflows.png)
 

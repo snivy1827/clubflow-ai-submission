@@ -6,6 +6,8 @@
 
 **把社團聊天變成可追蹤的任務，將社課日曆轉成 Discord 簽到。**
 
+[觀看展示影片（免登入）](https://share.descript.com/view/M3TJNbvPrID)：英文旁白與中英字幕，包含 AI 任務、社課簽到、社團記點及客製化規則。採真實 Discord 操作截圖剪輯；日曆段使用已標示的合成 API 資料。
+
 幹部常在 Discord 討論工作，但交辦、負責人和期限容易散落在聊天中；社課排在 Google Calendar，還得另外整理公告、確認出席。ClubFlow AI 將這兩段工作接回同一個社團工作空間，保留幹部確認與成員回覆的步驟。
 
 ## AI 任務：從討論到完成
@@ -69,7 +71,7 @@ Google Calendar API（唯讀） → 未來七天社課候選
 
 ## 本機示範
 
-需要 Git 與 Python 3.12，以下為 Windows PowerShell。repo 可存取後執行；私人 repo 須先取得存取權。
+需要 Git 與 Python 3.12，以下為 Windows PowerShell。公開 repo 可直接下載，不需要作者的帳號或憑證。
 
 ```powershell
 git clone https://github.com/snivy1827/clubflow-ai-submission.git

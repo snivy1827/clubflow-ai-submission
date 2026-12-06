@@ -4,7 +4,7 @@
 
 使用 Python 3.12 與 Git。以下為 Windows PowerShell 指令，從想放置專案的資料夾開始：
 
-私人 repo 需先取得存取權並登入有權限的 GitHub 帳號；沒有權限時 `clone` 會失敗。安裝包不包含作者的金鑰或 Google 授權，連接外部服務時使用自己的帳號。
+公開 repo 可直接下載或 clone，不需要 GitHub 登入。安裝包不包含作者的金鑰或 Google 授權，連接外部服務時使用自己的帳號。
 
 ```powershell
 git clone https://github.com/snivy1827/clubflow-ai-submission.git

@@ -2,6 +2,10 @@
 
 [繁體中文](README.md)
 
+![ClubFlow AI: chat to tasks, calendar to attendance](assets/cover.png)
+
+[Project overview and workflow diagrams](docs/PROJECT.md)
+
 **Turn club conversations into trackable tasks, and calendar classes into Discord attendance posts.**
 
 Club officers discuss work in Discord, but owners, deadlines, and progress get buried in messages. Class events live in Google Calendar while attendance is handled separately. ClubFlow connects these workflows and keeps people in control of task creation and attendance posting.

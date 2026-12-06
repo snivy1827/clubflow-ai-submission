@@ -2,6 +2,8 @@
 
 [English introduction and setup](README.en.md)
 
+![ClubFlow AI：社團聊天變任務，社課日曆轉簽到](assets/cover.png)
+
 **把社團聊天變成可追蹤的任務，將社課日曆轉成 Discord 簽到。**
 
 幹部常在 Discord 討論工作，但交辦、負責人和期限容易散落在聊天中；社課排在 Google Calendar，還得另外整理公告、確認出席。ClubFlow AI 將這兩段工作接回同一個社團工作空間，保留幹部確認與成員回覆的步驟。
@@ -41,6 +43,7 @@ Google Calendar API（唯讀） → 未來七天社課候選
 | 你想做什麼 | 入口 |
 |---|---|
 | 看完整操作順序 | [展示操作指南](docs/DEMO.md) |
+| 看作品功能與整合架構 | [作品介紹](docs/PROJECT.md) |
 | 先在本機看效果，不提供帳號或金鑰 | 下方「本機示範」 |
 | 在自己的 Discord 啟動 bot | [從零安裝指南](docs/INSTALL.md) |
 | 開啟真實 AI 任務分析 | [任務操作與模型設定](docs/TASKS.md) |

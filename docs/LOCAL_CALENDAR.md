@@ -28,7 +28,9 @@
 
 在開啟的系統瀏覽器登入自己的帳戶，核對應用與兩項唯讀權限。成功後終端只顯示成功狀態，授權保存於 `private/google-calendar-token.json`。這個本機檔案包含 refresh token，屬私人憑證，未加密；只放在自己有權存取的目錄，不上傳、不錄入影片、不放共享資料夾。
 
-回呼只監聽 `127.0.0.1` 的臨時連接埠，最長等待三分鐘。請在同一台有瀏覽器的電腦執行。遠端或無桌面主機不適用這段登入方式，不要為此開放連接埠。
+回呼只監聽 `127.0.0.1` 的臨時連接埠，預設等待十分鐘。請保持終端程式執行，直到它顯示 `local_credentials_saved=true`；只在 Google 按下同意，尚不代表本機已保存憑證。請在同一台有瀏覽器的電腦執行。遠端或無桌面主機不適用這段登入方式，不要為此開放連接埠。
+
+若需要較長時間處理登入或雙重驗證，可使用 `login --timeout-seconds 1200`，允許範圍為 30–1800 秒。若程式已逾時退出，請重新執行 `login` 並使用新開的授權頁；重新整理舊回呼網址不能完成新的授權。
 
 ## 2. 填寫日曆與班別
 
@@ -86,6 +88,7 @@ Copy-Item hermes/calendar_api/config.example.json private/calendar-config.json
 | `GOOGLE_DESKTOP_CLIENT_JSON_REQUIRED` | 下載 Desktop app JSON，不能使用 Web client |
 | `LOGIN_REQUIRED_RUN_LOCAL_AUTH_LOGIN` | 本人先執行 `login` |
 | `GOOGLE_REFRESH_FAILED_LOGIN_AGAIN` | 確認網路與 Google 授權；需要時依上述方式重新登入 |
+| `GOOGLE_LOGIN_TIMED_OUT_RUN_LOGIN_AGAIN`／回呼頁顯示拒絕連線 | 保持終端開啟，重新執行 `login`；需要時加 `--timeout-seconds 1200`，並完成新頁面的授權 |
 | `TOKEN_FILE_EXISTS_…` | 已有本機授權，不覆寫；先嘗試 `read` |
 | `CREDENTIAL_PATH_MUST_BE_IN_PRIVATE_DIRECTORY` | 將憑證放在自己安裝目錄的 `private/` 內 |
 | `CALENDAR_NOT_UNIQUE_OR_NOT_FOUND` | 核對日曆 ID，並確認在授權帳戶的日曆清單中 |

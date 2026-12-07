@@ -12,6 +12,7 @@ import logging
 import os
 from pathlib import Path
 import sys
+from time import monotonic
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -75,7 +76,9 @@ def load_credentials(path: Path):
     return creds
 
 
-def login(client_path: Path, token_path: Path) -> None:
+def login(client_path: Path, token_path: Path, *, timeout_seconds: int = 600) -> None:
+    if type(timeout_seconds) is not int or not 30 <= timeout_seconds <= 1800:
+        raise LocalAuthError('LOGIN_TIMEOUT_MUST_BE_30_TO_1800_SECONDS')
     client_path, token_path = private_path(client_path), private_path(token_path)
     if client_path == token_path:
         raise LocalAuthError('CLIENT_AND_TOKEN_FILES_MUST_DIFFER')
@@ -90,12 +93,18 @@ def login(client_path: Path, token_path: Path) -> None:
     flow = InstalledAppFlow.from_client_config(data, scopes=SCOPES, autogenerate_code_verifier=True)
     # Suppress callback URLs/codes in the local HTTP server and library logs.
     logging.getLogger('google_auth_oauthlib.flow').setLevel(logging.ERROR)
-    creds = flow.run_local_server(
-        host='127.0.0.1', port=0, open_browser=True, timeout_seconds=180,
-        authorization_prompt_message='請在開啟的瀏覽器完成 Google 日曆唯讀授權。',
-        success_message='ClubFlow 本機授權完成，可以關閉此頁。',
-        access_type='offline', prompt='consent', include_granted_scopes='false',
-    )
+    started = monotonic()
+    try:
+        creds = flow.run_local_server(
+            host='127.0.0.1', port=0, open_browser=True, timeout_seconds=timeout_seconds,
+            authorization_prompt_message='請在開啟的瀏覽器完成 Google 日曆唯讀授權。',
+            success_message='ClubFlow 本機授權完成，可以關閉此頁。',
+            access_type='offline', prompt='consent', include_granted_scopes='false',
+        )
+    except Exception:
+        if monotonic() - started >= timeout_seconds:
+            raise LocalAuthError('GOOGLE_LOGIN_TIMED_OUT_RUN_LOGIN_AGAIN') from None
+        raise
     save_credentials(creds, token_path)
 
 
@@ -105,6 +114,8 @@ def main(argv=None) -> int:
     signin = sub.add_parser('login', help='Explicit browser consent for your own Desktop OAuth client')
     signin.add_argument('--client', type=Path, default=ROOT/'private/google-desktop-client.json')
     signin.add_argument('--token-file', type=Path, default=ROOT/'private/google-calendar-token.json')
+    signin.add_argument('--timeout-seconds', type=int, default=600,
+                        help='Local consent wait: 30 to 1800 seconds (default: 600)')
     read = sub.add_parser('read', help='Read via API; never opens a browser')
     read.add_argument('--token-file', type=Path, default=ROOT/'private/google-calendar-token.json')
     read.add_argument('--config', type=Path, required=True)
@@ -113,7 +124,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.action == 'login':
-            login(args.client, args.token_file)
+            login(args.client, args.token_file, timeout_seconds=args.timeout_seconds)
             print(json.dumps({'ok': True, 'read_only': True, 'local_credentials_saved': True}))
             return 0
         config = json.loads(args.config.read_text(encoding='utf-8-sig'))

@@ -131,7 +131,9 @@ The local helper uses a Desktop OAuth client. It does not need the optional web 
    .\.venv\Scripts\python.exe -B hermes/calendar_api/local_auth.py read --config private/calendar-config.json
    ```
 
-The first login opens a browser and uses a temporary loopback callback. Later reads use the API and refresh credentials when possible, without opening a browser. The local token JSON includes a refresh token and is not encrypted; keep it private. `login` refuses to overwrite an existing token file. Failed refreshes require the user to sign in again. Testing-mode credentials are not a promise of indefinite unattended access. See [Google's Desktop OAuth documentation](https://developers.google.com/identity/protocols/oauth2/native-app).
+The first login opens a browser and uses a temporary loopback callback. Keep the terminal running until it reports `local_credentials_saved=true`; clicking consent in Google alone does not confirm local storage. The default wait is ten minutes. If needed, use `login --timeout-seconds 1200` (allowed range: 30–1800 seconds). If the command times out or the callback page refuses the connection, run `login` again and complete the newly opened consent page.
+
+Later reads use the API and refresh credentials when possible, without opening a browser. The local token JSON includes a refresh token and is not encrypted; keep it private. `login` refuses to overwrite an existing token file. Failed refreshes require the user to sign in again. Testing-mode credentials are not a promise of indefinite unattended access. See [Google's Desktop OAuth documentation](https://developers.google.com/identity/protocols/oauth2/native-app).
 
 Process only complete results (`ok=true`, `pagination_complete=true`). Classes open for posting five calendar days before the event and close for replies at 20:00 Taipei time the day before. Missing information, rescheduling, or same-day/group conflicts require review. `execution_permitted=false` means the reader has not authorized or performed posting.
 

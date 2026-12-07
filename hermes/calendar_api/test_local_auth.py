@@ -26,9 +26,43 @@ class LocalCalendarAuthTests(unittest.TestCase):
             self.assertEqual(set(create.call_args.kwargs['scopes']), set(auth.SCOPES))
             options = create.return_value.run_local_server.call_args.kwargs
             self.assertEqual((options['host'], options['port']), ('127.0.0.1', 0))
-            self.assertEqual(options['timeout_seconds'], 180)
+            self.assertEqual(options['timeout_seconds'], 600)
             self.assertNotIn('{url}', options['authorization_prompt_message'])
             self.assertTrue(json.loads(token.read_text())['synthetic'])
+
+    def test_custom_consent_wait_is_used(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(auth.InstalledAppFlow, 'from_client_config') as create:
+            folder = Path(tmp)/'private'; folder.mkdir()
+            client = folder/'client.json'
+            client.write_text(json.dumps({'installed': {
+                'client_id': 'synthetic', 'auth_uri': 'https://accounts.google.com/o/oauth2/auth',
+                'token_uri': 'https://oauth2.googleapis.com/token'}}))
+            creds = Mock(granted_scopes=list(auth.SCOPES))
+            creds.to_json.return_value = '{"synthetic": true}'
+            create.return_value.run_local_server.return_value = creds
+            auth.login(client, folder/'token.json', timeout_seconds=1200)
+            self.assertEqual(create.return_value.run_local_server.call_args.kwargs['timeout_seconds'], 1200)
+
+    def test_invalid_consent_wait_rejected_before_client_or_browser(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(auth.InstalledAppFlow, 'from_client_config') as create:
+            folder = Path(tmp)/'private'
+            for value in (True, 0, 29, 1801, '600'):
+                with self.subTest(value=value), self.assertRaisesRegex(auth.LocalAuthError, 'LOGIN_TIMEOUT'):
+                    auth.login(folder/'missing-client.json', folder/'token.json', timeout_seconds=value)
+            create.assert_not_called()
+
+    def test_timed_out_consent_is_actionable_and_leaves_no_token(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(auth.InstalledAppFlow, 'from_client_config') as create, patch.object(auth, 'monotonic', side_effect=[1000, 1600]):
+            folder = Path(tmp)/'private'; folder.mkdir()
+            client = folder/'client.json'
+            client.write_text(json.dumps({'installed': {
+                'client_id': 'synthetic', 'auth_uri': 'https://accounts.google.com/o/oauth2/auth',
+                'token_uri': 'https://oauth2.googleapis.com/token'}}))
+            create.return_value.run_local_server.side_effect = AttributeError('no callback received')
+            token = folder/'token.json'
+            with self.assertRaisesRegex(auth.LocalAuthError, 'GOOGLE_LOGIN_TIMED_OUT_RUN_LOGIN_AGAIN'):
+                auth.login(client, token)
+            self.assertFalse(token.exists())
 
     def test_refuses_credentials_outside_private(self):
         with tempfile.TemporaryDirectory() as tmp:
